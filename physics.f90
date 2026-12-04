@@ -73,13 +73,13 @@ contains
     !Z_eff and A_eff are being used for molecules and mixtures, user must supply
     
     
-    std_bohr = sqrt(max(1.0e-12, var_bohr))
+    std_bohr = sqrt(max(1.0d-12, var_bohr))
 
     std_bohr = min(std_bohr, dE_mean * 0.4d0) !clamped at 40%, can try other values but must not be too high or low
     !preventing the gaussian tail in sampling to increase particle energy instead of reducing or making it deterministic csda
     
 
-    if (dE_mean <= 1.0e-12) then
+    if (dE_mean <= 1.0d-12) then
        dE_actual = 0.0d0
        return
     end if
@@ -100,7 +100,7 @@ contains
 
             w_sq = v1*v1 + v2*v2
 
-            if (w_sq < 1.0d0 .and. w_sq > 1.0e-12) exit
+            if (w_sq < 1.0d0 .and. w_sq > 1.0e-12_8) exit
         end do
         mult = sqrt(-2.0d0 * log(w_sq) / w_sq)
         g = v1 * mult

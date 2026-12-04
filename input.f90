@@ -14,6 +14,7 @@
 ! ==============================================================================
 module input_mod
   use types_mod
+  use cac_sed
   implicit none
 
 contains
@@ -108,6 +109,14 @@ contains
     call read_next_valid_line(105, line)
     dedx_file = trim(adjustl(line))
 
+    !-------
+    call read_next_valid_line(105, line)
+    dedx_water_file = trim(adjustl(line))
+
+    call read_next_valid_line(105, line)
+    sed_db_file = trim(adjustl(line))
+    !---------
+
     call read_next_valid_line(105, line)
     read(line, *) mat_rho
 
@@ -151,6 +160,9 @@ contains
     allocate(cells_x(num_cells), cells_y(num_cells), cells_z(num_cells))
     allocate(cells_r_nuc(num_cells), cells_r_cyto(num_cells))
     allocate(cells_src_prob(num_cells), cells_src_cdf(num_cells))
+
+    !allocate(stp_a(E_GRID_MAX))
+    allocate(stp_water(E_GRID_MAX))
 
     !print*, num_cells
     !print*, size(cells)
@@ -196,6 +208,14 @@ contains
     allocate(stp_a(E_GRID_MAX))
 
     call load_stopping_power(trim(dedx_file), mat_rho, stp_a)
+    
+    call load_stopping_power(trim(dedx_water_file), WATER_RHO, stp_water)
+    !call load_sed_database(trim(sed_db_file))
+    if (trim(sed_db_file) == 'internal' .or. trim(sed_db_file) == 'INTERNAL') then
+       call cac_sed_db()
+    else
+       call load_sed_database(trim(sed_db_file))
+    end if
 
     completed_nps = 0
 
@@ -268,7 +288,8 @@ subroutine read_next_valid_line(u, clean_line)
     open(newunit=u, file=trim(filename), status='old', iostat=ios)
     if (ios /= 0) then
         print *, "[!] Warning: Missing dedx file -> ", trim(filename)
-        return
+        !return
+        stop 1
     end if
     
     npts = 0
@@ -335,5 +356,53 @@ subroutine read_next_valid_line(u, clean_line)
     deallocate(e_in, stp_in)
 
   end subroutine load_stopping_power
+
+
+  !----------------
+  subroutine load_sed_database(filename)
+    character(len=*), intent(in) :: filename
+    integer :: u, ios, k, m
+    real(8) :: y_lo, y_hi, norm
+    character(len=256) :: line
+
+    open(newunit=u, file=trim(filename), status='old', action='read', iostat=ios)
+    if (ios /= 0) then
+       print *, "[!] Fatal: Missing [t-sed] database file -> ", trim(filename)
+       stop 1
+    end if
+
+    !site diameter (um), number of energies, number of y bins
+    call read_next_valid_line(u, line)
+    read(line, *) sed_domain_d, sed_nE, sed_nY
+
+    if (abs(sed_domain_d - bio_domain_d) > 1.0d-4) then
+       print *, "[!] Fatal: bio_domain_d (", bio_domain_d, &
+                ") does not match [t-sed] DB diameter (", sed_domain_d, ")"
+       stop 1
+    end if
+
+    allocate(sed_E(sed_nE))
+    allocate(sed_y_mid(sed_nY), sed_dln_y(sed_nY))
+    allocate(sed_ydy(sed_nY, sed_nE))
+
+    !sed_nE ascending energies (MeV), one per line or space sep.
+    read(u, *, iostat=ios) sed_E(1:sed_nE)
+    if (ios /= 0) stop "[!] Error reading energy grid from [t-sed] database"
+
+    !sed_nY rows: y_lo(keV/um)  y_hi(keV/um)  ydy(E_1) ... ydy(E_nE)
+    do m = 1, sed_nY
+       read(u, *, iostat=ios) y_lo, y_hi, sed_ydy(m, 1:sed_nE)
+       if (ios /= 0) stop "[!] Error reading y*d(y) matrix from [t-sed] database"
+       sed_y_mid(m) = sqrt(y_lo * y_hi)
+       sed_dln_y(m) = log(y_hi / y_lo)
+    end do
+    close(u)
+
+    !normalize each energy cols integral of [y*d(y)] d(ln y) = 1
+    do k = 1, sed_nE
+       norm = sum(sed_ydy(:, k) * sed_dln_y(:))
+       if (norm > 0.0d0) sed_ydy(:, k) = sed_ydy(:, k) / norm
+    end do
+  end subroutine load_sed_database
 
 end module input_mod

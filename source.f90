@@ -34,7 +34,7 @@ contains
     real(8) ::  r_rad
     real(8) ::  costh
     real(8) ::  phi
-    real(8), parameter :: TWO_PI = 2.0 * acos(-1.0)
+    real(8), parameter :: TWO_PI = 2.0d0 * acos(-1.0d0)
 
     p%id = start_id
     p%parent_id = start_id
@@ -72,7 +72,7 @@ contains
         r3 = rand_dbl(rng_state)
 
         !sampling radius in a sphere of r_nuc
-        r_rad = cells_r_nuc(c_idx) * (r1 ** 0.3333333d0)  !since sphere volume changes r^3 aka cube root
+        r_rad = cells_r_nuc(c_idx) * (r1 ** (1.0d0/3.0d0))  !since sphere volume changes r^3 aka cube root
 
         !polar angle sampling -- inverse transform sampling of polar angle
         costh = 2.0d0 * r2 - 1.0d0

@@ -7,6 +7,7 @@ find_package(OpenMP REQUIRED)
 
 add_executable(cac.bin
     types.f90
+    cac_sed.f90
     physics.f90
     geometry.f90
     source.f90

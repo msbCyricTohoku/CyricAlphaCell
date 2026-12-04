@@ -46,6 +46,10 @@ contains
     real(8) ::  ds_max
     real(8) ::  stp_1
     real(8) ::  stp_limit
+
+    !-----
+    real(8) :: stp_w_mid
+    real(8) :: dE_water
    
     !vars for inline straggling
     real(8) :: u1
@@ -67,8 +71,11 @@ contains
     end if
     
     c_id = 0
-
+    region = 0
     stp_mean = 0.d0;
+    stp_w_mid = 0.0d0
+
+    
     
     do while (p%E > e_cut)
        if (p%record) then
@@ -102,6 +109,9 @@ contains
        idx1 = min(max(int(E_keV), 1), E_GRID_MAX - 1)
        f_interp = MAX(E_keV, 1.0d0) - real(idx1, 8) 
        stp_mean = (1.0d0 - f_interp) * stp_a(idx1) + f_interp * stp_a(idx1+1)
+
+       !----------
+       stp_w_mid = (1.0d0 - f_interp) * stp_water(idx1) + f_interp * stp_water(idx1+1)
 
        dE_mean = stp_mean * ds
 !---------------------------------------
@@ -172,13 +182,19 @@ contains
           if (h_dose_nuc(c_id) == 0.0d0 .and. h_dose_cyto(c_id) == 0.0d0) then
               num_hits = num_hits + 1
               hit_cells(num_hits) = c_id
-          end if
+           end if
+
+           dE_water = stp_w_mid * ds
 
           if (region == 1) then
              h_dose_nuc(c_id) = h_dose_nuc(c_id) + dE
              
-             if (ds > 0.0d0 .and. stp_mean > 0.0d0) then
-                 call score_micro_domain(c_id, stp_mean, ds, t_id, rng_state, cached_g, has_g)
+            ! if (ds > 0.0d0 .and. stp_mean > 0.0d0) then
+             !    call score_micro_domain(c_id, stp_mean, ds, t_id, rng_state, cached_g, has_g)
+             !end if
+             if (dE_water > 0.0d0) then
+                 ! exact water [t-sed] energy weighting
+                 call score_sed_weight(c_id, E_mid, dE_water, t_id)
              end if
 
           end if
@@ -187,7 +203,9 @@ contains
              h_dose_cyto(c_id) = h_dose_cyto(c_id) + dE
           end if
              
-          call score_tally(c_id, region, dE, ds, p%E - dE/2.0d0, stp_mean, t_id)
+          !call score_tally(c_id, region, dE, ds, p%E - dE/2.0d0, stp_mean, t_id)
+          !LET_D evaluated strictly in liquid water
+          call score_tally(c_id, region, dE_water, ds, p%E - dE/2.0d0, stp_w_mid, t_id)
        end if
 
        !updating E and location of particle type
@@ -197,29 +215,34 @@ contains
        p%z = p%z + p%w * ds
     end do
     !---------------------------------------
-    
-    !if (p%E > 0.0d0 .and. c_id > 0 .and. c_id <= num_cells) then
     if (p%E > 0.0d0) then
        call get_cell_location(p%x, p%y, p%z, c_id, region)
        if (c_id > 0 .and. c_id <= num_cells) then
-       if (h_dose_nuc(c_id) == 0.0d0 .and. h_dose_cyto(c_id) == 0.0d0) then
-          
-           num_hits = num_hits + 1
-           hit_cells(num_hits) = c_id
+          if (h_dose_nuc(c_id) == 0.0d0 .and. h_dose_cyto(c_id) == 0.0d0) then
+             num_hits = num_hits + 1
+             hit_cells(num_hits) = c_id
+          end if
 
-        end if
+          if (region == 1) then
+             h_dose_nuc(c_id) = h_dose_nuc(c_id) + p%E
+          end if
 
-       if (region == 1) then
-          h_dose_nuc(c_id) = h_dose_nuc(c_id) + p%E
+          if (region == 2) then
+             h_dose_cyto(c_id) = h_dose_cyto(c_id) + p%E
+          end if
+
+          if (stp_mean > 0.0d0) then
+             dE_water = p%E * (stp_w_mid / stp_mean)
+          else
+             dE_water = p%E
+          end if
+
+          if (region == 1 .and. dE_water > 0.0d0) then
+             call score_sed_weight(c_id, p%E, dE_water, t_id)
+          end if
+
+          call score_tally(c_id, region, dE_water, 0.0d0, p%E, stp_w_mid, t_id)
        end if
-
-       if (region == 2) then
-          h_dose_cyto(c_id) = h_dose_cyto(c_id) + p%E
-       end if
-
-       call score_tally(c_id, region, p%E, 0.0d0, p%E, stp_mean, t_id)
-       
-    end if
     end if
     
 !---------------------------------------

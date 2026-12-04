@@ -21,7 +21,7 @@ module TYPES_MOD
   integer, parameter :: NUM_EBINS = 200
   integer, parameter :: Z_BINS = 2000
   integer, parameter :: LET_BINS = 300
-  real(8), parameter    :: Z_MAX_GY = 1000.0 !change since now we score microdomain
+  real(8), parameter    :: Z_MAX_GY = 1000.0 !changed since now we score microdomain
   real(8), parameter    :: LET_MAX_KEV = 300.0 
 !--------------------------------------
   INTEGER :: SVG_PLOT_CHECK   !for my custom cacplotter
@@ -47,6 +47,8 @@ module TYPES_MOD
 !--------------------------------------
   character(len=256) :: out_dir
   character(len=256) :: dedx_file
+  character(len=256) :: dedx_water_file   !liquid water file
+  character(len=256) :: sed_db_file !y*d(y)
   integer :: nps_total
   integer ::  completed_nps
   integer :: use_straggling
@@ -76,7 +78,20 @@ module TYPES_MOD
   real(8), allocatable :: cells_r_nuc_sq(:)
   real(8), allocatable ::  cells_r_cyto_sq(:)
   real(8), allocatable :: stp_a(:)
+  real(8), allocatable :: stp_water(:) !water de/dx
   !--------------------------------------
+  !water and MKM reference constants
+  real(8), parameter :: WATER_RHO = 1.0d0    ! g/cm^3
+  real(8), parameter :: MKM_Y0    = 150.0d0  ! keV/um
+  !--------------------------------------
+  integer :: sed_nE
+  integer :: sed_nY
+  real(8) :: sed_domain_d                    !site diameter stored in DB (um)
+  real(8), allocatable :: sed_E(:)           !sed_nE alpha energies (MeV), ascending
+  real(8), allocatable :: sed_y_mid(:)       !sed_nY geometric bin centers (keV/um)
+  real(8), allocatable :: sed_dln_y(:)       !sed_nY ln(y_hi / y_lo)
+  real(8), allocatable :: sed_ydy(:,:)       !sed_nY, sed_nE normalized y*d(y|E)
+  !-----------------------------
   real(8) :: mat_rho 
   real(8) :: mat_Z_eff 
   real(8) :: mat_A_eff 
