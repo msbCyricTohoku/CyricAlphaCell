@@ -19,7 +19,8 @@ module input_mod
 
 contains
 
-  subroutine load_config()
+
+subroutine load_config()
     character(len=256) :: line
     integer :: i
     real(8) :: cum_prob
@@ -36,19 +37,15 @@ contains
 
     print *, "--- Reading Input Script ---"
 
-    
     num_args = command_argument_count()
 
     if (num_args >= 1) then
-    
         call get_command_argument(1, arg1)
         print '(2A)', BOLD_CYAN // "Running: ", trim(arg1) // RST
      else
         print*,  " "
         print*,  " "
-        
         print '(A)', RED // "No input script provided." // RST
-
         print*,  " "
         print*,  " "
         stop 1
@@ -56,46 +53,25 @@ contains
 
      open(105, file=arg1, status='old', action='read')
 
-    
-    !print*, line
     call read_next_valid_line(105, line)
-    !PRINT*, line
     read(line, *) nps_total 
-    !print*, nps_total
-    !pause
     
     call read_next_valid_line(105, line)
     read(line, *) global_ds
-    !call print_user_inps(line)
 
     call read_next_valid_line(105, line)
     read(line, *) e_cut
-    !call print_user_inps(line)
 
     call read_next_valid_line(105, line)
     read(line, *) use_straggling
-    !call print_user_inps(line)
-    
 
     call read_next_valid_line(105, line)
     read(line, *) max_tracks
-    !call print_user_inps(line)
 
     call read_next_valid_line(105, line)
     out_dir = trim(adjustl(line))
-    !call print_user_inps(line)
 
     call execute_command_line("mkdir -p " // trim(out_dir)) !for windows release change
-
-    !call read_next_valid_line(105, line)
-    !read(line, *) src_mode
-    !call read_next_valid_line(105, line)
-    !read(line, *) src_E0
-    !call read_next_valid_line(105, line)
-    !read(line, *) src_x, src_y, src_z
-    !call read_next_valid_line(105, line)
-    !dedx_file = trim(adjustl(line))
-
 
     call read_next_valid_line(105, line)
     read(line, *) src_mode
@@ -119,18 +95,12 @@ contains
 
     call read_next_valid_line(105, line)
     read(line, *) mat_rho
-
-    !print*, mat_rho
     
     call read_next_valid_line(105, line)
     read(line, *) mat_Z_eff
 
-    !print*, mat_Z_eff
-
     call read_next_valid_line(105, line)
     read(line, *) mat_A_eff
-
-    !print*, mat_A_eff
 
     call read_next_valid_line(105, line)
     read(line, *) bio_domain_d
@@ -144,73 +114,67 @@ contains
     call read_next_valid_line(105, line)
     read(line, *) bio_beta_x
 
+    !MKM saturation parameter y0 (keV/um) and reference photon y_D,X (keV/um)
+    call read_next_valid_line(105, line)
+    read(line, *) bio_y0
+
+    call read_next_valid_line(105, line)
+    read(line, *) bio_yd_x
+
+    if (bio_y0 <= 0.0d0) then
+       print *, "[!] Fatal: bio_y0 must be > 0 (e.g. 108.0 or 150.0 keV/um)"
+       stop 1
+    end if
+    if (bio_yd_x < 0.0d0) then
+       print *, "[!] Fatal: bio_yd_x must be >= 0 (e.g. 4.04 keV/um for 200 kVp X-rays)"
+       stop 1
+    end if
+
     call read_next_valid_line(105, line)
     read(line, *) SVG_PLOT_CHECK
 
     call read_next_valid_line(105, line)
     read(line, *) RENDER_PLOT_CHECK
 
-    
-    
     call read_next_valid_line(105, line)
     read(line, *) num_cells
 
-    !allocate(cells(num_cells))
     allocate(cells_id(num_cells))
     allocate(cells_x(num_cells), cells_y(num_cells), cells_z(num_cells))
     allocate(cells_r_nuc(num_cells), cells_r_cyto(num_cells))
     allocate(cells_src_prob(num_cells), cells_src_cdf(num_cells))
 
-    !allocate(stp_a(E_GRID_MAX))
     allocate(stp_water(E_GRID_MAX))
-
-    !print*, num_cells
-    !print*, size(cells)
-   allocate(cells_r_nuc_sq(num_cells), cells_r_cyto_sq(num_cells))
+    allocate(cells_r_nuc_sq(num_cells), cells_r_cyto_sq(num_cells))
     
     cum_prob = 0.0
     do i = 1, num_cells
 
        call read_next_valid_line(105, line)
-
-       !read(line, *)  cells(i)%id, cells(i)%x, cells(i)%y, cells(i)%z, &
-       !     cells(i)%r_nuc, cells(i)%r_cyto, cells(i)%src_prob
        read(line, *)  cells_id(i), cells_x(i), cells_y(i), cells_z(i), &
             cells_r_nuc(i), cells_r_cyto(i), cells_src_prob(i)
-
-
-
 
        !OPTIMIZATION: square at start when read
        cells_r_nuc_sq(i) = cells_r_nuc(i)**2
        cells_r_cyto_sq(i) = cells_r_cyto(i)**2
 
-       !print*, cells(i)%src_prob
-       !cum_prob = cum_prob + cells(i)%src_prob
        cum_prob = cum_prob + cells_src_prob(i)
-
-       !cells(i)%src_cdf = cum_prob
        cells_src_cdf(i) = cum_prob
-
-       !print*, cum_prob
     end do
 
     close(105)
 
     if (cum_prob > 0.0) then
        do i = 1, num_cells
-          !cells(i)%src_cdf = cells(i)%src_cdf / cum_prob
           cells_src_cdf(i) = cells_src_cdf(i) / cum_prob
-          !print*, cells(i)%src_cdf
        end do
     end if
 
     allocate(stp_a(E_GRID_MAX))
 
     call load_stopping_power(trim(dedx_file), mat_rho, stp_a)
-    
     call load_stopping_power(trim(dedx_water_file), WATER_RHO, stp_water)
-    !call load_sed_database(trim(sed_db_file))
+
     if (trim(sed_db_file) == 'internal' .or. trim(sed_db_file) == 'INTERNAL') then
        call cac_sed_db()
     else
@@ -220,7 +184,6 @@ contains
     completed_nps = 0
 
   end subroutine load_config
-
 
 
 subroutine print_user_inps(line)

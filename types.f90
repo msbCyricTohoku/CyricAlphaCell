@@ -65,6 +65,8 @@ module TYPES_MOD
   real(8)    :: bio_target_dose
   real(8)    :: bio_alpha_x
   real(8)    :: bio_beta_x
+  real(8)    :: bio_y0       !MKM saturation parameter y0 (keV/um), e.g. 108.0 (Sato 2009) or 150.0 (Kase 2006)
+  real(8)    :: bio_yd_x     !reference photon dose-mean lineal energy y_D,X (keV/um), e.g. 4.04 for 200 kVp X-rays
 !--------------------------------------  
   integer :: num_cells
   integer, allocatable :: cells_id(:)
@@ -80,9 +82,8 @@ module TYPES_MOD
   real(8), allocatable :: stp_a(:)
   real(8), allocatable :: stp_water(:) !water de/dx
   !--------------------------------------
-  !water and MKM reference constants
+  !water reference constant
   real(8), parameter :: WATER_RHO = 1.0d0    ! g/cm^3
-  real(8), parameter :: MKM_Y0    = 150.0d0  ! keV/um
   !--------------------------------------
   integer :: sed_nE
   integer :: sed_nY

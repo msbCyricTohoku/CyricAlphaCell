@@ -1,6 +1,6 @@
 ! ==============================================================================
 ! CyricAlphaCell: Cellular Alpha Microdosimetry Monte Carlo (optimized)
-! Version 1.2.1
+! Version 1.2.2
 ! ==============================================================================
 ! Description: A high-performance, OpenMP-accelerated track-structure 
 !              Monte Carlo framework for precision internal alpha dosimetry 
@@ -34,7 +34,6 @@ MODULE CACPLOTTER
       TYPE(C_PTR), VALUE :: display
     END FUNCTION XDefaultRootWindow
 
-
     FUNCTION XBlackPixel(display, screen_number) BIND(C, NAME="XBlackPixel")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_LONG) :: XBlackPixel
@@ -42,7 +41,6 @@ MODULE CACPLOTTER
       INTEGER(C_INT), VALUE :: screen_number
     END FUNCTION XBlackPixel
 
-    
     FUNCTION XWhitePixel(display, screen_number) BIND(C, NAME="XWhitePixel")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_LONG) :: XWhitePixel
@@ -60,7 +58,6 @@ MODULE CACPLOTTER
       INTEGER(C_LONG), VALUE :: border, background
     END FUNCTION XCreateSimpleWindow
 
-    
     FUNCTION XSelectInput(display, w, event_mask) BIND(C, NAME="XSelectInput")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_INT) :: XSelectInput
@@ -68,7 +65,6 @@ MODULE CACPLOTTER
       INTEGER(C_LONG), VALUE :: w, event_mask
     END FUNCTION XSelectInput
 
-    
     FUNCTION XMapWindow(display, w) BIND(C, NAME="XMapWindow")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_INT) :: XMapWindow
@@ -76,7 +72,6 @@ MODULE CACPLOTTER
       INTEGER(C_LONG), VALUE :: w
     END FUNCTION XMapWindow
 
-    
     FUNCTION XCreateGC(display, d, valuemask, values) BIND(C, NAME="XCreateGC")
       IMPORT :: C_PTR, C_LONG
       TYPE(C_PTR) :: XCreateGC
@@ -85,7 +80,6 @@ MODULE CACPLOTTER
       TYPE(C_PTR), VALUE :: values
     END FUNCTION XCreateGC
     
-    
     FUNCTION XSetForeground(display, gc, foreground) BIND(C, NAME="XSetForeground")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_INT) :: XSetForeground
@@ -93,7 +87,6 @@ MODULE CACPLOTTER
       INTEGER(C_LONG), VALUE :: foreground
     END FUNCTION XSetForeground
 
-    
     FUNCTION XDrawLine(display, d, gc, x1, y1, x2, y2) BIND(C, NAME="XDrawLine")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_INT) :: XDrawLine
@@ -101,7 +94,6 @@ MODULE CACPLOTTER
       INTEGER(C_LONG), VALUE :: d
       INTEGER(C_INT), VALUE :: x1, y1, x2, y2
     END FUNCTION XDrawLine
-
 
     FUNCTION XDrawRectangle(display, d, gc, x, y, width, height) &
          BIND(C, NAME="XDrawRectangle")
@@ -112,7 +104,6 @@ MODULE CACPLOTTER
       INTEGER(C_INT), VALUE :: x, y, width, height
     END FUNCTION XDrawRectangle
 
-
     FUNCTION XFillRectangle(display, d, gc, x, y, width, height) &
          BIND(C, NAME="XFillRectangle")
       IMPORT :: C_PTR, C_LONG, C_INT
@@ -122,7 +113,6 @@ MODULE CACPLOTTER
       INTEGER(C_INT), VALUE :: x, y, width, height
     END FUNCTION XFillRectangle
 
-    
     FUNCTION XDrawString(display, d, gc, x, y, string, length) BIND(C, NAME="XDrawString")
       IMPORT :: C_PTR, C_LONG, C_INT, C_CHAR
       INTEGER(C_INT) :: XDrawString
@@ -132,22 +122,18 @@ MODULE CACPLOTTER
       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: string
     END FUNCTION XDrawString
 
-
-    
     FUNCTION XNextEvent(display, event) BIND(C, NAME="XNextEvent")
       IMPORT :: C_PTR, C_INT
       INTEGER(C_INT) :: XNextEvent
       TYPE(C_PTR), VALUE :: display, event
     END FUNCTION XNextEvent
 
-    
     FUNCTION XCloseDisplay(display) BIND(C, NAME="XCloseDisplay")
       IMPORT :: C_PTR, C_INT
       INTEGER(C_INT) :: XCloseDisplay
       TYPE(C_PTR), VALUE :: display
     END FUNCTION XCloseDisplay
 
-    
     FUNCTION XDefaultColormap(display, screen_number) BIND(C, NAME="XDefaultColormap")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_LONG) :: XDefaultColormap
@@ -155,8 +141,6 @@ MODULE CACPLOTTER
       INTEGER(C_INT), VALUE :: screen_number
     END FUNCTION XDefaultColormap
 
-
-    
     FUNCTION XAllocNamedColor(display, colormap, color_name, screen_def_return, &
          exact_def_return) BIND(C, NAME="XAllocNamedColor")
       IMPORT :: C_PTR, C_LONG, C_INT, C_CHAR
@@ -166,7 +150,6 @@ MODULE CACPLOTTER
       CHARACTER(KIND=C_CHAR), DIMENSION(*), INTENT(IN) :: color_name
       TYPE(C_PTR), VALUE :: screen_def_return, exact_def_return
     END FUNCTION XAllocNamedColor
-
 
     FUNCTION XParseColor(display, colormap, spec, exact_def_return) &
          BIND(C, NAME="XParseColor")
@@ -178,7 +161,6 @@ MODULE CACPLOTTER
       TYPE(C_PTR), VALUE :: exact_def_return
     END FUNCTION XParseColor
 
-
     FUNCTION XAllocColor(display, colormap, screen_in_out) BIND(C, NAME="XAllocColor")
       IMPORT :: C_PTR, C_LONG, C_INT
       INTEGER(C_INT) :: XAllocColor
@@ -187,11 +169,9 @@ MODULE CACPLOTTER
       TYPE(C_PTR), VALUE :: screen_in_out
     END FUNCTION XAllocColor
 
-    
   END INTERFACE
   !******************************************************************************
 
-  
   !colors defined here
   TYPE, BIND(C) :: XColor
      INTEGER(C_LONG) :: PIXEL
@@ -421,7 +401,7 @@ CONTAINS
     CALL CHECK( XSetForeground(DISP, GC, BLACK) )
   END SUBROUTINE Init_Plot
 
-  !********************************8
+  !**********************************
   !helper to setup figure margins and canvas/x11 mode
   SUBROUTINE Begin_Figure(W, H, MARGIN_R)
     INTEGER, INTENT(IN) :: W, H
@@ -997,7 +977,6 @@ CONTAINS
     CALL Set_Style(LW=SAVE_LW, DASH=SAVE_DASH, LAYER=SAVE_LYR)
   END SUBROUTINE Draw_Legend
 
-  
   !*******************************************************************
   !SVG format writer/exporter here
   SUBROUTINE Export_SVG(FNAME)
@@ -1416,7 +1395,7 @@ CONTAINS
     IF (CIRCLES(NCIRCLES)%HAS_STROKE) CIRCLES(NCIRCLES)%STROKE_PIX = GET_X11_PIXEL(STROKE_C)
   END SUBROUTINE ADD_CIRCLE
 
-  PURE SUBROUTINE ESCAPE_SVG_PLAIN(IN_STR, OUT_STR)
+ PURE SUBROUTINE ESCAPE_SVG_PLAIN(IN_STR, OUT_STR)
     CHARACTER(LEN=*), INTENT(IN) :: IN_STR
     CHARACTER(LEN=240), INTENT(OUT) :: OUT_STR
     INTEGER :: I, P, L
@@ -1427,19 +1406,19 @@ CONTAINS
     L = LEN_TRIM(IN_STR)
     DO I = 1, L
        CH = IN_STR(I:I)
-       IF (CH == '&') THEN
+       IF (CH == ACHAR(38)) THEN
           IF (P + 4 <= 240) THEN
-             OUT_STR(P:P+4) = '&amp;'
+             OUT_STR(P:P+4) = ACHAR(38) // 'amp;'
              P = P + 5
           END IF
        ELSE IF (CH == '<') THEN
           IF (P + 3 <= 240) THEN
-             OUT_STR(P:P+3) = '&lt;'
+             OUT_STR(P:P+3) = ACHAR(38) // 'lt;'
              P = P + 4
           END IF
        ELSE IF (CH == '>') THEN
           IF (P + 3 <= 240) THEN
-             OUT_STR(P:P+3) = '&gt;'
+             OUT_STR(P:P+3) = ACHAR(38) // 'gt;'
              P = P + 4
           END IF
        ELSE
@@ -1477,7 +1456,6 @@ CONTAINS
     TEXTS(NTEXTS)%LAYER = LYR
   END SUBROUTINE ADD_TEXT_EX
 
-  
   !push string to texts data
   SUBROUTINE ADD_TEXT(X, Y, TXT, ANGLE)
     INTEGER, INTENT(IN) :: X, Y
@@ -1517,49 +1495,53 @@ CONTAINS
 
   !*******************************************************
   !exact water y-based MKM calculation matching tally_mod::write_tallies
-  SUBROUTINE COMPUTE_CELL_RADIOBIO(zF, zD, let_D, lambda, p0, alpha_a, surv, rbe, &
-                                   yD_out, yStar_out)
-    REAL(8), INTENT(OUT) :: zF(num_cells), zD(num_cells), let_D(num_cells)
-    REAL(8), INTENT(OUT) :: lambda(num_cells), p0(num_cells), alpha_a(num_cells)
-    REAL(8), INTENT(OUT) :: surv(num_cells), rbe(num_cells)
-    REAL(8), INTENT(OUT), OPTIONAL :: yD_out(num_cells), yStar_out(num_cells)
+  !includes derived alpha_0 = alpha_X - beta_X * z_1D,X and cell-specific S_i / S_pop
+  SUBROUTINE COMPUTE_CELL_RADIOBIO(yD_out, yStar_out, alpha_a, rbe, &
+                                   d_scaled, surv_cell, s_pop, alpha_0_out)
+    REAL(8), INTENT(OUT) :: yD_out(num_cells), yStar_out(num_cells)
+    REAL(8), INTENT(OUT) :: alpha_a(num_cells), rbe(num_cells)
+    REAL(8), INTENT(OUT) :: d_scaled(num_cells), surv_cell(num_cells)
+    REAL(8), INTENT(OUT) :: s_pop, alpha_0_out
     INTEGER :: I, J
-    REAL(8) :: sum_let, zD_star, det, D_xray
+    REAL(8) :: vol_nuc, mass_nuc, D_mean_nuc
+    REAL(8) :: zD_x, alpha_0, zD_star, ln_s, ln_s_cell, det, D_xray
     REAL(8) :: tot_w, norm_y, yD_i, yS_i, y_m, w_m
-    REAL(8), ALLOCATABLE :: ydy_i(:)
+    REAL(8), ALLOCATABLE :: d_nuc_cell(:), ydy_i(:)
 
+    ALLOCATE(d_nuc_cell(num_cells))
     IF (sed_nY > 0) ALLOCATE(ydy_i(sed_nY))
 
+    !derive zero-LET intercept alpha_0 from reference photon y_D,X
+    zD_x = (0.204d0 * bio_yd_x) / (WATER_RHO * (bio_domain_d**2))
+    alpha_0 = bio_alpha_x - bio_beta_x * zD_x
+    alpha_0_out = alpha_0
+
+    !per-cell nuclear dose per source particle and colony arithmetic mean
     DO I = 1, num_cells
-       zF(I)      = 0.0d0
-       zD(I)      = 0.0d0
-       let_D(I)   = 0.0d0
-       lambda(I)  = 0.0d0
-       p0(I)      = 1.0d0
-       alpha_a(I) = bio_alpha_x
-       surv(I)    = 1.0d0
-       rbe(I)     = 1.0d0
-       yD_i       = 0.0d0
-       yS_i       = 0.0d0
+       vol_nuc = 4.1887902d0 * (cells_r_nuc(I)**3)
+       mass_nuc = vol_nuc * mat_rho / 1000.0d0
+       d_nuc_cell(I) = (dose_nuc(I) * 1.602d-13) / mass_nuc / real(nps_total, 8)
+    END DO
+    D_mean_nuc = SUM(d_nuc_cell) / real(num_cells, 8)
+
+    DO I = 1, num_cells
+       yD_out(I)    = 0.0d0
+       yStar_out(I) = 0.0d0
+       alpha_a(I)   = alpha_0
+       rbe(I)       = 0.0d0
+       surv_cell(I) = 1.0d0
+
+       IF (D_mean_nuc > 0.0d0) THEN
+          d_scaled(I) = d_nuc_cell(I) * (bio_target_dose / D_mean_nuc)
+       ELSE
+          d_scaled(I) = 0.0d0
+       END IF
 
        IF (hit_events_nuc(I) > 0) THEN
-          zF(I) = sum_z_nuc(I) / real(hit_events_nuc(I), 8)
-          sum_let = 0.0d0
-          DO J = 1, LET_BINS
-             IF (let_hist_nuc(J, I) > 0.0d0) THEN
-                let_D(I) = let_D(I) + ((real(J, 8) - 0.5d0) * dLET_bin) * let_hist_nuc(J, I)
-                sum_let = sum_let + let_hist_nuc(J, I)
-             END IF
-          END DO
-          IF (sum_let > 0.0d0) let_D(I) = let_D(I) / sum_let
-
-          IF (zF(I) > 0.0d0) THEN
-             lambda(I) = bio_target_dose / zF(I)
-             p0(I) = EXP(-lambda(I))
-          END IF
-
-          !cac sed water y*d(y) distribution for cell I
+          yD_i    = 0.0d0
+          yS_i    = 0.0d0
           zD_star = 0.0d0
+
           IF (sed_nY > 0 .AND. sed_nE > 0) THEN
              tot_w = SUM(sed_wgt(:, I))
              IF (tot_w > 0.0d0) THEN
@@ -1570,34 +1552,48 @@ CONTAINS
                    w_m = ydy_i(J) * sed_dln_y(J)
                    norm_y = norm_y + w_m
                    yD_i   = yD_i + y_m * w_m
-                   yS_i   = yS_i + ((MKM_Y0**2) / y_m) * &
-                            (1.0d0 - EXP(-(y_m / MKM_Y0)**2)) * w_m
+                   yS_i   = yS_i + ((bio_y0**2) / y_m) * &
+                            (1.0d0 - EXP(-(y_m / bio_y0)**2)) * w_m
                 END DO
                 IF (norm_y > 0.0d0) THEN
                    yD_i = yD_i / norm_y
                    yS_i = yS_i / norm_y
                 END IF
-                zD(I)   = (0.204d0 * yD_i) / (WATER_RHO * (bio_domain_d**2))
                 zD_star = (0.204d0 * yS_i) / (WATER_RHO * (bio_domain_d**2))
              END IF
           END IF
 
-          alpha_a(I) = bio_alpha_x + bio_beta_x * zD_star
-          surv(I) = EXP(-alpha_a(I)*bio_target_dose - bio_beta_x*(bio_target_dose**2))
+          yD_out(I)    = yD_i
+          yStar_out(I) = yS_i
+          alpha_a(I)   = alpha_0 + bio_beta_x * zD_star
 
-          IF (bio_target_dose > 0.0d0 .AND. bio_beta_x > 0.0d0) THEN
-             det = bio_alpha_x**2 - 4.0d0 * bio_beta_x * LOG(MAX(surv(I), 1.0d-30))
-             IF (det >= 0.0d0) THEN
-                D_xray = (-bio_alpha_x + SQRT(det)) / (2.0d0 * bio_beta_x)
-                rbe(I) = D_xray / bio_target_dose
+          !iso-dose RBE at uniform bio_target_dose (radiation quality metric)
+          ln_s = alpha_a(I) * bio_target_dose + bio_beta_x * (bio_target_dose**2)
+          IF (bio_target_dose > 0.0d0) THEN
+             IF (bio_beta_x > 1.0d-15) THEN
+                det = bio_alpha_x**2 + 4.0d0 * bio_beta_x * ln_s
+                IF (det >= 0.0d0) THEN
+                   D_xray = (-bio_alpha_x + SQRT(det)) / (2.0d0 * bio_beta_x)
+                   rbe(I) = D_xray / bio_target_dose
+                ELSE
+                   rbe(I) = 1.0d0
+                END IF
+             ELSE IF (bio_alpha_x > 1.0d-15) THEN
+                rbe(I) = (ln_s / bio_alpha_x) / bio_target_dose
+             ELSE
+                rbe(I) = 1.0d0
              END IF
           END IF
-       END IF
 
-       IF (PRESENT(yD_out))    yD_out(I)    = yD_i
-       IF (PRESENT(yStar_out)) yStar_out(I) = yS_i
+          !cell-specific survival using scaled nuclear dose D_i and alpha_i
+          ln_s_cell = alpha_a(I) * d_scaled(I) + bio_beta_x * (d_scaled(I)**2)
+          surv_cell(I) = EXP(-ln_s_cell)
+       END IF
     END DO
 
+    s_pop = SUM(surv_cell) / real(num_cells, 8)
+
+    DEALLOCATE(d_nuc_cell)
     IF (ALLOCATED(ydy_i)) DEALLOCATE(ydy_i)
   END SUBROUTINE COMPUTE_CELL_RADIOBIO
 
@@ -1705,7 +1701,7 @@ CONTAINS
   END SUBROUTINE COLORMAP_PLASMA
 
 
-SUBROUTINE PLOT_RESULTS
+  SUBROUTINE PLOT_RESULTS
     INTEGER :: i
     REAL(8) :: vol_nuc, vol_cyto, mass_nuc, mass_cyto, d_nuc, d_cyto
     REAL(8), ALLOCATABLE :: x_arr(:)
@@ -1716,7 +1712,6 @@ SUBROUTINE PLOT_RESULTS
     CHARACTER(LEN=*), PARAMETER :: ESC = ACHAR(27)
     CHARACTER(LEN=*), PARAMETER :: RST = ESC // "[0m"
     CHARACTER(LEN=*), PARAMETER :: BLUE = ESC // "[34m"
-    REAL(8), PARAMETER :: PI = ACOS(-1.0d0)
     REAL(8) :: xmax, ymax_val, ymin_val
     CHARACTER(LEN=28), DIMENSION(2) :: legend_labels, legend_colors
     CHARACTER(LEN=1), DIMENSION(2)  :: legend_styles
@@ -1735,11 +1730,11 @@ SUBROUTINE PLOT_RESULTS
     WRITE(cell_string, '(I0)') num_cells
 
     PRINT*, ""
-    PRINT '(3A)', BLUE // 'Plotting results for ', TRIM(cell_string), ' cells' // RST
+    PRINT '(3A)', BLUE // 'Plotting paper-aligned figures for ', TRIM(cell_string), ' cells' // RST
 
     DO i = 1, num_cells
-       vol_nuc  = (4.0d0 / 3.0d0) * PI * (cells_r_nuc(i)**3)
-       vol_cyto = (4.0d0 / 3.0d0) * PI * (cells_r_cyto(i)**3) - vol_nuc
+       vol_nuc  = 4.1887902d0 * (cells_r_nuc(i)**3)
+       vol_cyto = 4.1887902d0 * (cells_r_cyto(i)**3) - vol_nuc
        
        mass_nuc  = vol_nuc * mat_rho / 1000.0d0   
        mass_cyto = vol_cyto * mat_rho / 1000.0d0
@@ -1775,13 +1770,8 @@ SUBROUTINE PLOT_RESULTS
     
     xmax = real(num_cells, 8)
 
-    PADX = 115; PADR = 260; PADY_TOP = 82; PADY_BOT = 90
-    IF (RENDER_PLOT_CHECK == 1) THEN
-       CALL Init_Plot(1100, 720)
-    ELSE
-       CALL Init_Canvas(1100, 720)
-    END IF
-    
+    !1. Cellular absorbed dose per source alpha
+    CALL Begin_Figure(1100, 720, 260)
     CALL Set_Title('CELLULAR ABSORBED DOSE PER SOURCE ALPHA', &
          'Target Medium | Histories = ' // ISTR(nps_total) // '  |  Error bars: +/- 1 sigma')
     CALL Set_Scale(.FALSE., .TRUE.)
@@ -1849,17 +1839,11 @@ SUBROUTINE PLOT_RESULTS
     legend_markers(2) = 2
 
     CALL Draw_Legend(legend_labels, legend_colors, legend_styles, 2, MARKERS=legend_markers)
-
-    IF (SVG_PLOT_CHECK == 1) CALL Export_SVG('cell_dosimetry_results.svg')
-    IF (RENDER_PLOT_CHECK == 1) CALL Render_Plot
-
-    IF (ALLOCATED(LINES)) DEALLOCATE(LINES)
-    IF (ALLOCATED(RECTS)) DEALLOCATE(RECTS)
-    IF (ALLOCATED(CIRCLES)) DEALLOCATE(CIRCLES)
-    IF (ALLOCATED(TEXTS)) DEALLOCATE(TEXTS)
+    CALL Finish_Figure('cell_dosimetry_results.svg')
 
     DEALLOCATE(y_dose_nuc, y_dose_cyto, e_dose_nuc, e_dose_cyto)
 
+    !2. Cellular track traversals
     MAX_HIT_NUC = MAXVAL(y_hits_nuc)
     MIN_HIT_NUC = MINVAL(y_hits_nuc)
     MAX_HIT_CYTO = MAXVAL(y_hits_cyto)
@@ -1878,12 +1862,7 @@ SUBROUTINE PLOT_RESULTS
     IF (ymin_pos == HUGE(1.0d0)) ymin_pos = 1.0d0
     use_log_y = (MAX_HIT_NUC / MAX(1.0d0, ymin_pos) >= 25.0d0)
 
-    IF (RENDER_PLOT_CHECK == 1) THEN
-       CALL Init_Plot(1100, 720)
-    ELSE
-       CALL Init_Canvas(1100, 720)
-    END IF
-    
+    CALL Begin_Figure(1100, 720, 260)
     CALL Set_Title('CELLULAR PARTICLE TRAVERSAL COUNTS', &
          'Histories = ' // ISTR(nps_total))
     CALL Set_Scale(.FALSE., use_log_y)
@@ -1937,129 +1916,31 @@ SUBROUTINE PLOT_RESULTS
     legend_markers(2) = 2
 
     CALL Draw_Legend(legend_labels, legend_colors, legend_styles, 2, MARKERS=legend_markers)
-    
-    IF (SVG_PLOT_CHECK == 1) CALL Export_SVG('cell_hit_results.svg')
-    IF (RENDER_PLOT_CHECK == 1) CALL Render_Plot
-    
-    IF (ALLOCATED(LINES)) DEALLOCATE(LINES)
-    IF (ALLOCATED(RECTS)) DEALLOCATE(RECTS)
-    IF (ALLOCATED(CIRCLES)) DEALLOCATE(CIRCLES)
-    IF (ALLOCATED(TEXTS)) DEALLOCATE(TEXTS)
+    CALL Finish_Figure('cell_hit_results.svg')
 
     DEALLOCATE(y_hits_cyto, y_hits_nuc, x_arr)
     !**********************************************
+    !paper-aligned microdosimetry, radiobiology & geometry figures
 
-    CALL PLOT_LET_SPECTRUM
-
-    CALL RADIO_ZF
-
-    CALL RADIO_ZD
+    CALL PLOT_MICRODOSIMETRY_YDY_SPECTRA
 
     CALL RADIO_YD
 
     CALL RADIO_YSTAR
 
-    CALL RADIO_LETD
-
-    CALL RADIO_LAMBDA
-
-    CALL RADIO_P0
-
-    CALL RADIO_SURV
+    CALL RADIO_SURV_POP
 
     CALL RADIO_RBE
 
-    CALL PLOT_MICRODOSIMETRY_DY_SPECTRA
-
-    CALL PLOT_MICRODOSIMETRY_YDY_SPECTRA
-
-    CALL PLOT_SURVIVAL_CURVES
-
-    CALL PLOT_CROSSFIRE_SURVIVAL
-
-    CALL PLOT_RBE_OVERKILL_CURVE
-
-    CALL PLOT_COLONY_2D_MAP
+    CALL PLOT_COLONY_2D_SURVIVAL_MAP
 
     CALL PLOT_COLONY_3D_STRUCTURE
 
-END SUBROUTINE PLOT_RESULTS
+  END SUBROUTINE PLOT_RESULTS
 
-!*******************************************************
-SUBROUTINE PLOT_LET_SPECTRUM
-    INTEGER :: j, k, cid, n_rep
-    INTEGER :: rep_ids(6), leg_dsh(6)
-    REAL(8) :: rep_r(6), ymin, ymax, xmax_hit, ax_xlo, ax_xhi, x_step
-    REAL(8), ALLOCATABLE :: x_let(:), y_let(:,:)
-    CHARACTER(LEN=32) :: leg_lbl(6), leg_clr(6), r_str
-    CHARACTER(LEN=1) :: leg_sty(6)
-
-    IF (LET_BINS <= 0 .OR. num_cells <= 0) RETURN
-    CALL SELECT_REP_CELLS(rep_ids, rep_r, n_rep)
-    IF (n_rep <= 0) RETURN
-
-    ALLOCATE(x_let(LET_BINS))
-    ALLOCATE(y_let(LET_BINS, n_rep))
-
-    DO j = 1, LET_BINS
-        x_let(j) = (real(j, 8) - 0.5d0) * dLET_bin
-    END DO
-
-    ymax = 0.0d0
-    ymin = HUGE(1.0d0)
-    xmax_hit = 0.0d0
-    DO k = 1, n_rep
-        cid = rep_ids(k)
-        DO j = 1, LET_BINS
-            y_let(j, k) = let_hist_nuc(j, cid) / (dLET_bin * real(nps_total, 8))
-            IF (y_let(j, k) > 0.0d0) THEN
-               IF (y_let(j, k) < ymin) ymin = y_let(j, k)
-               IF (y_let(j, k) > ymax) ymax = y_let(j, k)
-               xmax_hit = MAX(xmax_hit, x_let(j))
-            END IF
-        END DO
-    END DO
-
-    IF (ymax <= 0.0d0) ymax = 1.0d0
-    IF (ymin == HUGE(1.0d0)) ymin = ymax * 1.0d-6
-    ymin = MAX(ymin, ymax * 1.0d-8)
-
-    CALL CALC_NICE_AXIS(0.0d0, MIN(real(LET_MAX_KEV, 8), MAX(50.0d0, xmax_hit * 1.08d0)), &
-         ax_xlo, ax_xhi, x_step, LOCK_ZERO=.TRUE.)
-
-    CALL Begin_Figure(1120, 720, 285)
-    CALL Set_Title('NUCLEUS DOSE-AVERAGED LET SPECTRA (WATER)', &
-         'Representative radial colony shells | Evaluated in water')
-    CALL Set_Scale(.FALSE., .TRUE.)
-
-    CALL Draw_Axes(ax_xlo, ax_xhi, ymin * 0.6d0, ymax * 1.6d0, &
-         'LET in Water [keV/um]', 'Water-Equiv. Energy Density [MeV / (keV/um) / source]', &
-         XSVG_OPT='LET in Water [keV/&#956;m]', &
-         YSVG_OPT='Water-Equiv. Energy Density [MeV / (keV/&#956;m) / source]', &
-         XSTEP_OPT=x_step)
-
-    DO k = 1, n_rep
-        leg_clr(k) = PUB_PALETTE(k)
-        leg_dsh(k) = MOD(k - 1, 4)
-        leg_sty(k) = 'L'
-        CALL NUM2STR(rep_r(k), r_str)
-        leg_lbl(k) = 'Cell ' // ISTR(rep_ids(k)) // ' (r=' // TRIM(r_str) // ' um)'
-
-        CALL Set_Color(leg_clr(k))
-        CALL Set_Style(LW=2.2d0, DASH=leg_dsh(k), OPACITY=1.0d0, LAYER=1)
-        CALL Draw_Spectrum_Curve(x_let, y_let(:, k), LET_BINS)
-    END DO
- 
-    CALL Draw_Legend(leg_lbl(1:n_rep), leg_clr(1:n_rep), leg_sty(1:n_rep), &
-         n_rep, DASHES=leg_dsh(1:n_rep))
-    CALL Finish_Figure('let_spectra_all.svg')
-    DEALLOCATE(x_let, y_let)
-     
-END SUBROUTINE PLOT_LET_SPECTRUM
-
-!*******************************************************
-SUBROUTINE PLOT_SINGLE_CELL_METRIC(VALS, TITLE_TXT, SUB_TXT, YLBL, YSVG, &
-                                   BAR_CLR, FNAME, LOCK_ZERO)
+  !*******************************************************
+  SUBROUTINE PLOT_SINGLE_CELL_METRIC(VALS, TITLE_TXT, SUB_TXT, YLBL, YSVG, &
+                                     BAR_CLR, FNAME, LOCK_ZERO)
     REAL(8), INTENT(IN) :: VALS(num_cells)
     CHARACTER(LEN=*), INTENT(IN) :: TITLE_TXT, SUB_TXT, YLBL, YSVG, BAR_CLR, FNAME
     LOGICAL, INTENT(IN) :: LOCK_ZERO
@@ -2072,7 +1953,7 @@ SUBROUTINE PLOT_SINGLE_CELL_METRIC(VALS, TITLE_TXT, SUB_TXT, YLBL, YSVG, &
     vmax = -HUGE(1.0d0)
     DO I = 1, num_cells
        x_arr(I) = real(I, 8)
-       IF (hit_events_nuc(I) > 0 .OR. LOCK_ZERO) THEN
+       IF (hit_events_nuc(I) > 0) THEN
           vmin = MIN(vmin, VALS(I))
           vmax = MAX(vmax, VALS(I))
        END IF
@@ -2106,208 +1987,170 @@ SUBROUTINE PLOT_SINGLE_CELL_METRIC(VALS, TITLE_TXT, SUB_TXT, YLBL, YSVG, &
           END IF
        END DO
     ELSE
-       CALL Set_Color(BAR_CLR)
-       CALL Set_Marker(1)
-       CALL Draw_Curve(x_arr, VALS, num_cells, 'S')
+       DO I = 1, num_cells
+          IF (hit_events_nuc(I) <= 0) CYCLE
+          CALL DATA_TO_SCREEN(x_arr(I), VALS(I), sx, sy)
+          IF (sx >= real(PADX, 8) .AND. sx <= real(WIN_W - PADR, 8) .AND. &
+              sy >= real(PADY_TOP, 8) .AND. sy <= real(WIN_H - PADY_BOT, 8)) THEN
+             CALL DRAW_MARKER_AT(sx, sy, 1, 4.2d0, BAR_CLR, 1)
+          END IF
+       END DO
     END IF
 
     CALL Finish_Figure(FNAME)
     DEALLOCATE(x_arr)
-END SUBROUTINE PLOT_SINGLE_CELL_METRIC
+  END SUBROUTINE PLOT_SINGLE_CELL_METRIC
 
-!*******************************************************
-SUBROUTINE RADIO_ZF
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
-    CALL PLOT_SINGLE_CELL_METRIC(zF, 'FREQUENCY-MEAN SPECIFIC ENERGY (z_F)', &
-         'Nuclear single-event mean per hit cell (target medium)', 'z_F [Gy]', &
-         'z<tspan dy="4" font-size="11">F</tspan><tspan dy="-4"> [Gy]</tspan>', &
-         '#1F77B4', 'zF.svg', .TRUE.)
-END SUBROUTINE RADIO_ZF
-
-!*******************************************************
-SUBROUTINE RADIO_ZD
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
+  !*******************************************************
+  SUBROUTINE RADIO_YD
+    REAL(8), DIMENSION(num_cells) :: yD, yStar, aa, rb, d_sc, sv_c
+    REAL(8) :: s_pop, a0
     CHARACTER(LEN=32) :: d_str
-    !formula: z_1D = (0.204 * y_D) / (rho_water * d^2)
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
-    CALL NUM2STR(bio_domain_d, d_str)
-    CALL PLOT_SINGLE_CELL_METRIC(zD, 'DOMAIN DOSE-MEAN SPECIFIC ENERGY (z_1D, WATER)', &
-         'CAC SED water MKM | d = ' // TRIM(d_str) // ' um', 'z_1D [Gy]', &
-         'z<tspan dy="4" font-size="11">1D</tspan><tspan dy="-4"> [Gy]</tspan>', &
-         '#7B3294', 'zD.svg', .TRUE.)
-END SUBROUTINE RADIO_ZD
-
-!*******************************************************
-SUBROUTINE RADIO_YD
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb, yD, yStar
-    CHARACTER(LEN=32) :: d_str
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb, yD, yStar)
+    CALL COMPUTE_CELL_RADIOBIO(yD, yStar, aa, rb, d_sc, sv_c, s_pop, a0)
     CALL NUM2STR(bio_domain_d, d_str)
     CALL PLOT_SINGLE_CELL_METRIC(yD, 'DOSE-MEAN LINEAL ENERGY IN WATER (y_D)', &
          'CAC SED folded | Domain diameter d = ' // TRIM(d_str) // ' um', &
          'y_D [keV/um]', &
-         'y<tspan dy="4" font-size="11">D</tspan><tspan dy="-4"> [keV/&#956;m]</tspan>', &
+         'y<tspan dy="4" font-size="11">D</tspan><tspan dy="-4"> [keV/μm]</tspan>', &
          '#0284C7', 'yD_water.svg', .TRUE.)
-END SUBROUTINE RADIO_YD
+  END SUBROUTINE RADIO_YD
 
-!*******************************************************
-SUBROUTINE RADIO_YSTAR
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb, yD, yStar
+  !*******************************************************
+  SUBROUTINE RADIO_YSTAR
+    REAL(8), DIMENSION(num_cells) :: yD, yStar, aa, rb, d_sc, sv_c
+    REAL(8) :: s_pop, a0
     CHARACTER(LEN=32) :: d_str, y0_str
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb, yD, yStar)
+    CALL COMPUTE_CELL_RADIOBIO(yD, yStar, aa, rb, d_sc, sv_c, s_pop, a0)
     CALL NUM2STR(bio_domain_d, d_str)
-    CALL NUM2STR(MKM_Y0, y0_str)
+    CALL NUM2STR(bio_y0, y0_str)
     CALL PLOT_SINGLE_CELL_METRIC(yStar, 'SATURATION-CORRECTED LINEAL ENERGY (y*, WATER)', &
          'CAC SED folded | d = ' // TRIM(d_str) // ' um, y_0 = ' // TRIM(y0_str) // ' keV/um', &
          'y* [keV/um]', &
-         'y* [keV/&#956;m]', '#9333EA', 'y_star_water.svg', .TRUE.)
-END SUBROUTINE RADIO_YSTAR
+         'y* [keV/μm]', '#9333EA', 'y_star_water.svg', .TRUE.)
+  END SUBROUTINE RADIO_YSTAR
 
-!*******************************************************
-SUBROUTINE RADIO_LETD
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
-    CALL PLOT_SINGLE_CELL_METRIC(letD, 'DOSE-AVERAGED LET IN WATER (LET_D,w)', &
-         'Nucleus dose-weighted mean LET evaluated in water', 'LET_D,w [keV/um]', &
-         'LET<tspan dy="4" font-size="11">D,w</tspan>' // &
-         '<tspan dy="-4"> [keV/&#956;m]</tspan>', &
-         '#008080', 'LET_D.svg', .TRUE.)
-END SUBROUTINE RADIO_LETD
+  !*******************************************************
+  !cell-specific survival S_i at scaled nuclear doses D_i and population survival S_pop
+  SUBROUTINE RADIO_SURV_POP
+    REAL(8), DIMENSION(num_cells) :: yD, yStar, aa, rb, d_sc, sv_c
+    REAL(8) :: s_pop, a0, x_step, sx, sy, sy_b, bw
+    INTEGER :: I, n_leg
+    LOGICAL :: has_unhit
+    CHARACTER(LEN=32) :: dt_str, sp_str, a0_str
+    CHARACTER(LEN=34) :: leg_lbl(3), leg_clr(3)
+    CHARACTER(LEN=1) :: leg_sty(3)
+    INTEGER :: leg_dsh(3), leg_mkr(3)
 
-!*******************************************************
-SUBROUTINE RADIO_LAMBDA
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
-    CHARACTER(LEN=32) :: dt_str
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
+    CALL COMPUTE_CELL_RADIOBIO(yD, yStar, aa, rb, d_sc, sv_c, s_pop, a0)
     CALL NUM2STR(bio_target_dose, dt_str)
-    CALL PLOT_SINGLE_CELL_METRIC(lam, 'MEAN NUCLEAR TRAVERSALS AT TARGET DOSE', &
-         'Target Dose = ' // TRIM(dt_str) // ' Gy', 'Mean Hits (lambda)', &
-         'Mean Hits (D / z<tspan dy="4" font-size="11">F</tspan>' // &
-         '<tspan dy="-4">)</tspan>', '#D62728', 'mean_hits.svg', .TRUE.)
-END SUBROUTINE RADIO_LAMBDA
+    CALL NUM2STR(s_pop, sp_str)
+    CALL NUM2STR(a0, a0_str)
 
-!*******************************************************
-SUBROUTINE RADIO_P0
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
-    CHARACTER(LEN=32) :: dt_str
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
-    CALL NUM2STR(bio_target_dose, dt_str)
-    CALL PLOT_SINGLE_CELL_METRIC(p0, 'POISSON ZERO-HIT PROBABILITY P(0)', &
-         'Target Dose = ' // TRIM(dt_str) // ' Gy  |  P(0) = exp(-D / z_F)', &
-         'Prob_0_Hits', 'Zero-Hit Probability P(0)', &
-         '#2CA02C', 'prob_0_hits.svg', .TRUE.)
-END SUBROUTINE RADIO_P0
+    has_unhit = ANY(hit_events_nuc <= 0)
 
-!*******************************************************
-SUBROUTINE RADIO_SURV
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
-    CHARACTER(LEN=32) :: dt_str
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
-    CALL NUM2STR(bio_target_dose, dt_str)
-    CALL PLOT_SINGLE_CELL_METRIC(sv, 'MKM SURVIVING FRACTION AT TARGET DOSE', &
-         'Target Dose = ' // TRIM(dt_str) // ' Gy (water y-based MKM)', &
-         'Surv_Frac', 'Surviving Fraction S', &
-         '#1F77B4', 'surv_frac.svg', .TRUE.)
-END SUBROUTINE RADIO_SURV
+    CALL Begin_Figure(1120, 720, 275)
+    CALL Set_Title('CELL-SPECIFIC & POPULATION SURVIVING FRACTION', &
+         'Colony Mean Dose = ' // TRIM(dt_str) // ' Gy | S_pop = ' // &
+         TRIM(sp_str) // ' | alpha_0 = ' // TRIM(a0_str) // ' Gy^-1')
+    CALL Set_Scale(.FALSE., .FALSE.)
 
-!*******************************************************
-SUBROUTINE RADIO_RBE
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, aa, sv, rb
-    CHARACTER(LEN=32) :: dt_str
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, aa, sv, rb)
+    x_step = MAX(1.0d0, ANINT(real(num_cells, 8) / 10.0d0))
+    IF (num_cells <= 20) x_step = 1.0d0
+
+    CALL Draw_Axes(0.3d0, real(num_cells, 8) + 0.7d0, 0.0d0, 1.05d0, &
+         'Cell ID', 'Surviving Fraction, S_i', &
+         YSVG_OPT='Surviving Fraction, S<tspan dy="4" font-size="11">i</tspan>', &
+         XSTEP_OPT=x_step, YSTEP_OPT=0.2d0)
+
+    IF (num_cells <= 35) THEN
+       CALL DATA_TO_SCREEN(1.0d0, 0.0d0, sx, sy_b)
+       bw = MAX(4.0d0, 0.56d0 * real(WIN_W - PADX - PADR, 8) / real(num_cells + 1, 8))
+       DO I = 1, num_cells
+          IF (sv_c(I) > 0.0d0) THEN
+             CALL DATA_TO_SCREEN(real(I, 8), sv_c(I), sx, sy)
+             IF (hit_events_nuc(I) > 0) THEN
+                CALL ADD_RECT(sx - 0.5d0*bw, sy, bw, sy_b - sy, &
+                     '#1F77B4', '#111111', 1.2d0, 0.88d0, 1)
+             ELSE
+                CALL ADD_RECT(sx - 0.5d0*bw, sy, bw, sy_b - sy, &
+                     '#CBD5E1', '#475569', 1.2d0, 0.88d0, 1)
+             END IF
+          END IF
+       END DO
+    ELSE
+       DO I = 1, num_cells
+          CALL DATA_TO_SCREEN(real(I, 8), sv_c(I), sx, sy)
+          IF (sx >= real(PADX, 8) .AND. sx <= real(WIN_W - PADR, 8) .AND. &
+              sy >= real(PADY_TOP, 8) .AND. sy <= real(WIN_H - PADY_BOT, 8)) THEN
+             IF (hit_events_nuc(I) > 0) THEN
+                CALL DRAW_MARKER_AT(sx, sy, 1, 4.2d0, '#1F77B4', 1)
+             ELSE
+                CALL DRAW_MARKER_AT(sx, sy, 2, 4.0d0, '#64748B', 1)
+             END IF
+          END IF
+       END DO
+    END IF
+
+    !horizontal dashed reference line for population surviving fraction S_pop
+    CALL Set_Color('#D62728')
+    CALL Set_Style(LW=2.3d0, DASH=1, OPACITY=1.0d0, LAYER=2)
+    CALL DRAW_SEGMENT(0.3d0, s_pop, real(num_cells, 8) + 0.7d0, s_pop)
+
+    n_leg = 0
+    n_leg = n_leg + 1
+    leg_lbl(n_leg) = 'Hit Cell S_i (D_i, alpha_i)'
+    leg_clr(n_leg) = '#1F77B4'
+    IF (num_cells <= 35) THEN
+       leg_sty(n_leg) = 'F'
+    ELSE
+       leg_sty(n_leg) = 'S'
+    END IF
+    leg_dsh(n_leg) = 0
+    leg_mkr(n_leg) = 1
+
+    IF (has_unhit) THEN
+       n_leg = n_leg + 1
+       leg_lbl(n_leg) = 'Unhit Cell (D_i=0, S_i=1)'
+       IF (num_cells <= 35) THEN
+          leg_clr(n_leg) = '#CBD5E1'
+          leg_sty(n_leg) = 'F'
+       ELSE
+          leg_clr(n_leg) = '#64748B'
+          leg_sty(n_leg) = 'S'
+       END IF
+       leg_dsh(n_leg) = 0
+       leg_mkr(n_leg) = 2
+    END IF
+
+    n_leg = n_leg + 1
+    leg_lbl(n_leg) = 'Population S_pop = ' // TRIM(sp_str)
+    leg_clr(n_leg) = '#D62728'
+    leg_sty(n_leg) = 'L'
+    leg_dsh(n_leg) = 1
+    leg_mkr(n_leg) = 1
+
+    CALL Draw_Legend(leg_lbl(1:n_leg), leg_clr(1:n_leg), leg_sty(1:n_leg), &
+         n_leg, DASHES=leg_dsh(1:n_leg), MARKERS=leg_mkr(1:n_leg))
+    CALL Finish_Figure('cell_survival_pop.svg')
+  END SUBROUTINE RADIO_SURV_POP
+
+  !*******************************************************
+  SUBROUTINE RADIO_RBE
+    REAL(8), DIMENSION(num_cells) :: yD, yStar, aa, rb, d_sc, sv_c
+    REAL(8) :: s_pop, a0
+    CHARACTER(LEN=32) :: dt_str, a0_str
+    CALL COMPUTE_CELL_RADIOBIO(yD, yStar, aa, rb, d_sc, sv_c, s_pop, a0)
     CALL NUM2STR(bio_target_dose, dt_str)
-    CALL PLOT_SINGLE_CELL_METRIC(rb, 'RELATIVE BIOLOGICAL EFFECTIVENESS (RBE)', &
-         'Iso-survival RBE at D = ' // TRIM(dt_str) // ' Gy (water y-based MKM)', &
+    CALL NUM2STR(a0, a0_str)
+    CALL PLOT_SINGLE_CELL_METRIC(rb, 'ISO-DOSE RELATIVE BIOLOGICAL EFFECTIVENESS (RBE)', &
+         'Radiation quality at uniform D = ' // TRIM(dt_str) // &
+         ' Gy | alpha_0 = ' // TRIM(a0_str) // ' Gy^-1', &
          'RBE', 'RBE', '#E66100', 'rbe.svg', .FALSE.)
-END SUBROUTINE RADIO_RBE
+  END SUBROUTINE RADIO_RBE
 
-!*******************************************************
-!Dose probability density d(y) vs y in water (log-log)
-SUBROUTINE PLOT_MICRODOSIMETRY_DY_SPECTRA
-    INTEGER :: j, k, cid, n_rep
-    INTEGER :: rep_ids(6), leg_dsh(6)
-    REAL(8) :: rep_r(6), xmin, xmax, ymin, ymax, tot_w
-    REAL(8), ALLOCATABLE :: y_dy(:,:), ydy_tmp(:)
-    CHARACTER(LEN=32) :: leg_lbl(6), leg_clr(6), r_str, d_str
-    CHARACTER(LEN=1) :: leg_sty(6)
-
-    IF (sed_nY <= 0 .OR. sed_nE <= 0 .OR. num_cells <= 0) RETURN
-    CALL SELECT_REP_CELLS(rep_ids, rep_r, n_rep)
-    IF (n_rep <= 0) RETURN
-
-    ALLOCATE(y_dy(sed_nY, n_rep), ydy_tmp(sed_nY))
-
-    ymax = 0.0d0
-    ymin = HUGE(1.0d0)
-    xmin = HUGE(1.0d0)
-    xmax = 0.0d0
-
-    DO k = 1, n_rep
-        cid = rep_ids(k)
-        tot_w = SUM(sed_wgt(:, cid))
-        IF (tot_w > 0.0d0) THEN
-            ydy_tmp = MATMUL(sed_ydy, sed_wgt(:, cid)) / tot_w
-            DO j = 1, sed_nY
-                y_dy(j, k) = ydy_tmp(j) / MAX(sed_y_mid(j), 1.0d-30)
-                IF (y_dy(j, k) > 0.0d0) THEN
-                    IF (y_dy(j, k) < ymin) ymin = y_dy(j, k)
-                    IF (y_dy(j, k) > ymax) ymax = y_dy(j, k)
-                END IF
-            END DO
-        ELSE
-            y_dy(:, k) = 0.0d0
-        END IF
-    END DO
-
-    IF (ymax <= 0.0d0) ymax = 1.0d0
-    IF (ymin == HUGE(1.0d0)) ymin = ymax * 1.0d-6
-    ymin = MAX(ymin, ymax * 1.0d-7)
-
-    DO k = 1, n_rep
-        DO j = 1, sed_nY
-            IF (y_dy(j, k) >= ymin) THEN
-                xmin = MIN(xmin, sed_y_mid(j))
-                xmax = MAX(xmax, sed_y_mid(j))
-            END IF
-        END DO
-    END DO
-    IF (xmin == HUGE(1.0d0)) xmin = sed_y_mid(1)
-    IF (xmax <= xmin) xmax = MAX(sed_y_mid(sed_nY), xmin * 10.0d0)
-
-    CALL NUM2STR(bio_domain_d, d_str)
-    CALL Begin_Figure(1120, 720, 285)
-    CALL Set_Title('DOSE PROBABILITY DENSITY d(y) IN WATER', &
-         'CAC SED folded | MKM domain diameter d = ' // TRIM(d_str) // ' um')
-    CALL Set_Scale(.TRUE., .TRUE.)
-
-    CALL Draw_Axes(xmin * 0.8d0, xmax * 1.3d0, ymin * 0.6d0, ymax * 1.6d0, &
-         'Lineal Energy in Water, y [keV/um]', 'd(y) [um/keV]', &
-         XSVG_OPT='Lineal Energy in Water, y [keV/&#956;m]', &
-         YSVG_OPT='d(y) [&#956;m/keV]')
-
-    DO k = 1, n_rep
-        leg_clr(k) = PUB_PALETTE(k)
-        leg_dsh(k) = MOD(k - 1, 4)
-        leg_sty(k) = 'L'
-        CALL NUM2STR(rep_r(k), r_str)
-        leg_lbl(k) = 'Cell ' // ISTR(rep_ids(k)) // ' (r=' // TRIM(r_str) // ' um)'
-
-        CALL Set_Color(leg_clr(k))
-        CALL Set_Style(LW=2.2d0, DASH=leg_dsh(k), OPACITY=1.0d0, LAYER=1)
-        CALL Draw_Spectrum_Curve(sed_y_mid, y_dy(:, k), sed_nY)
-    END DO
- 
-    CALL Draw_Legend(leg_lbl(1:n_rep), leg_clr(1:n_rep), leg_sty(1:n_rep), &
-         n_rep, DASHES=leg_dsh(1:n_rep))
-    CALL Finish_Figure('microdosimetry_dy_spectra_all.svg')
-    DEALLOCATE(y_dy, ydy_tmp)
-     
-END SUBROUTINE PLOT_MICRODOSIMETRY_DY_SPECTRA
-
-!*******************************************************
-!ICRU-36 dose-weighted microdosimetric spectrum y * d(y) vs log10(y) in water
-SUBROUTINE PLOT_MICRODOSIMETRY_YDY_SPECTRA
+  !*******************************************************
+  !ICRU-36 dose-weighted microdosimetric spectrum y * d(y) vs log10(y) in water
+  SUBROUTINE PLOT_MICRODOSIMETRY_YDY_SPECTRA
     INTEGER :: j, k, cid, n_rep
     INTEGER :: rep_ids(6), leg_dsh(6)
     REAL(8) :: rep_r(6), ymax_v, xmin_v, xmax_v, ax_ylo, ax_yhi, y_step, tot_w
@@ -2377,276 +2220,25 @@ SUBROUTINE PLOT_MICRODOSIMETRY_YDY_SPECTRA
          n_rep, DASHES=leg_dsh(1:n_rep))
     CALL Finish_Figure('microdosimetry_ydy_spectra.svg')
     DEALLOCATE(y_ydy)
-END SUBROUTINE PLOT_MICRODOSIMETRY_YDY_SPECTRA
+  END SUBROUTINE PLOT_MICRODOSIMETRY_YDY_SPECTRA
 
-!*******************************************************
-!clonogenic survival curves S(D) vs local absorbed dose D
-SUBROUTINE PLOT_SURVIVAL_CURVES
-    INTEGER, PARAMETER :: ND = 200
-    INTEGER :: I, K, cid, n_rep, n_leg
-    INTEGER :: rep_ids(6), leg_dsh(7)
-    REAL(8) :: rep_r(6), D_max, d_step, ymin_s
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, alpha_a, sv, rb, yD
-    REAL(8) :: D_grid(ND), S_curve(ND)
-    CHARACTER(LEN=34) :: leg_lbl(7), leg_clr(7), r_str, ax_str, bx_str
-    CHARACTER(LEN=1) :: leg_sty(7)
-
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, alpha_a, sv, rb, yD)
-    CALL SELECT_REP_CELLS(rep_ids, rep_r, n_rep)
-    IF (n_rep <= 0) RETURN
-
-    D_max = MAX(4.0d0, 2.0d0 * real(bio_target_dose, 8))
-    DO I = 1, ND
-       D_grid(I) = real(I - 1, 8) * D_max / real(ND - 1, 8)
-    END DO
-
-    ymin_s = 1.0d-3
-    DO K = 1, n_rep
-       cid = rep_ids(K)
-       ymin_s = MIN(ymin_s, EXP(-alpha_a(cid)*D_max - bio_beta_x*(D_max**2)))
-    END DO
-    ymin_s = MAX(1.0d-4, ymin_s)
-
-    CALL NUM2STR(bio_alpha_x, ax_str)
-    CALL NUM2STR(bio_beta_x, bx_str)
-
-    CALL Begin_Figure(1140, 730, 300)
-    CALL Set_Title('CLONOGENIC CELL SURVIVAL CURVES S(D)', &
-         'Water y-based MKM | X-ray: alpha = ' // TRIM(ax_str) // &
-         ' Gy^-1, beta = ' // TRIM(bx_str) // ' Gy^-2')
-    CALL Set_Scale(.FALSE., .TRUE.)
-
-    d_step = MAX(0.5d0, ANINT(D_max / 4.0d0 * 2.0d0) / 2.0d0)
-    CALL Draw_Axes(0.0d0, D_max, ymin_s, 1.0d0, &
-         'Local Nucleus Absorbed Dose, D [Gy]', 'Surviving Fraction, S(D)', &
-         XSTEP_OPT=d_step)
-
-    IF (bio_target_dose > 0.0d0 .AND. bio_target_dose < D_max) THEN
-       CALL Set_Color('#9CA3AF')
-       CALL Set_Style(LW=1.3d0, DASH=3, OPACITY=1.0d0, LAYER=0)
-       CALL DRAW_SEGMENT(bio_target_dose, 10.0d0**AX_YMIN, bio_target_dose, 1.0d0)
-    END IF
-
-    DO I = 1, ND
-       S_curve(I) = EXP(-bio_alpha_x * D_grid(I) - bio_beta_x * (D_grid(I)**2))
-    END DO
-    CALL Set_Color('#111111')
-    CALL Set_Style(LW=2.6d0, DASH=0, OPACITY=1.0d0, LAYER=1)
-    CALL Draw_Curve(D_grid, S_curve, ND, 'L')
-
-    leg_lbl(1) = 'Reference X-ray'
-    leg_clr(1) = '#111111'
-    leg_sty(1) = 'L'
-    leg_dsh(1) = 0
-
-    DO K = 1, n_rep
-       cid = rep_ids(K)
-       DO I = 1, ND
-          S_curve(I) = EXP(-alpha_a(cid) * D_grid(I) - bio_beta_x * (D_grid(I)**2))
-       END DO
-       leg_clr(K+1) = PUB_PALETTE(K)
-       leg_dsh(K+1) = MOD(K - 1, 4)
-       leg_sty(K+1) = 'L'
-       CALL NUM2STR(yD(cid), r_str)
-       leg_lbl(K+1) = 'Cell ' // ISTR(cid) // ' (y_D=' // TRIM(r_str) // ')'
-
-       CALL Set_Color(leg_clr(K+1))
-       CALL Set_Style(LW=2.2d0, DASH=leg_dsh(K+1), OPACITY=1.0d0, LAYER=1)
-       CALL Draw_Curve(D_grid, S_curve, ND, 'L')
-    END DO
-
-    n_leg = n_rep + 1
-    CALL Draw_Legend(leg_lbl(1:n_leg), leg_clr(1:n_leg), leg_sty(1:n_leg), &
-         n_leg, DASHES=leg_dsh(1:n_leg))
-    CALL Finish_Figure('survival_curves.svg')
-END SUBROUTINE PLOT_SURVIVAL_CURVES
-
-!*******************************************************
-!colony cross-fire survival vs cumulative alpha decays
-SUBROUTINE PLOT_CROSSFIRE_SURVIVAL
-    INTEGER, PARAMETER :: NPTS = 240
-    INTEGER :: I, C, K, cid, n_rep, n_leg
-    INTEGER :: rep_ids(6), leg_dsh(7)
-    REAL(8), PARAMETER :: PI = ACOS(-1.0d0)
-    REAL(8) :: rep_r(6), vol_nuc, mass_nuc, d_min_pos, n_max_exp, di
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, alpha_a, sv, rb, d_per_h
-    REAL(8) :: N_grid(NPTS), S_cell(NPTS), S_mean(NPTS)
-    CHARACTER(LEN=34) :: leg_lbl(7), leg_clr(7), r_str
-    CHARACTER(LEN=1) :: leg_sty(7)
-
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, alpha_a, sv, rb)
-    CALL SELECT_REP_CELLS(rep_ids, rep_r, n_rep)
-    IF (n_rep <= 0) RETURN
-
-    d_min_pos = HUGE(1.0d0)
-    DO C = 1, num_cells
-       vol_nuc = (4.0d0 / 3.0d0) * PI * (cells_r_nuc(C)**3)
-       mass_nuc = vol_nuc * mat_rho / 1000.0d0
-       d_per_h(C) = (dose_nuc(C) * 1.602d-13) / mass_nuc / real(nps_total, 8)
-       IF (d_per_h(C) > 0.0d0) d_min_pos = MIN(d_min_pos, d_per_h(C))
-    END DO
-    IF (d_min_pos == HUGE(1.0d0)) RETURN
-
-    n_max_exp = MIN(6.0d0, MAX(3.0d0, real(CEILING(LOG10(4.0d0 / d_min_pos)), 8)))
-
-    DO I = 1, NPTS
-       N_grid(I) = 10.0d0 ** (real(I - 1, 8) * n_max_exp / real(NPTS - 1, 8))
-       S_mean(I) = 0.0d0
-       DO C = 1, num_cells
-          di = N_grid(I) * d_per_h(C)
-          S_mean(I) = S_mean(I) + EXP(-alpha_a(C) * di - bio_beta_x * (di**2))
-       END DO
-       S_mean(I) = S_mean(I) / real(num_cells, 8)
-    END DO
-
-    CALL Begin_Figure(1140, 730, 300)
-    CALL Set_Title('COLONY CROSS-FIRE SURVIVAL vs. CUMULATIVE DECAYS', &
-         'Water y-based MKM | Bystander eradication across radial shells')
-    CALL Set_Scale(.TRUE., .FALSE.)
-
-    CALL Draw_Axes(1.0d0, 10.0d0**n_max_exp, 0.0d0, 1.05d0, &
-         'Cumulative Source Alpha Decays, N_alpha', 'Surviving Probability, S(N)', &
-         XSVG_OPT='Cumulative Source Alpha Decays, N' // &
-         '<tspan dy="4" font-size="11">&#945;</tspan>', YSTEP_OPT=0.2d0)
-
-    DO K = 1, n_rep
-       cid = rep_ids(K)
-       DO I = 1, NPTS
-          di = N_grid(I) * d_per_h(cid)
-          S_cell(I) = EXP(-alpha_a(cid) * di - bio_beta_x * (di**2))
-       END DO
-       leg_clr(K) = PUB_PALETTE(K)
-       leg_dsh(K) = MOD(K - 1, 4)
-       leg_sty(K) = 'L'
-       CALL NUM2STR(rep_r(K), r_str)
-       leg_lbl(K) = 'Cell ' // ISTR(cid) // ' (r=' // TRIM(r_str) // ' um)'
-
-       CALL Set_Color(leg_clr(K))
-       CALL Set_Style(LW=2.1d0, DASH=leg_dsh(K), OPACITY=1.0d0, LAYER=1)
-       CALL Draw_Curve(N_grid, S_cell, NPTS, 'L')
-    END DO
-
-    n_leg = n_rep + 1
-    leg_lbl(n_leg) = 'Colony Mean Survival'
-    leg_clr(n_leg) = '#111111'
-    leg_sty(n_leg) = 'L'
-    leg_dsh(n_leg) = 0
-
-    CALL Set_Color('#111111')
-    CALL Set_Style(LW=2.8d0, DASH=0, OPACITY=1.0d0, LAYER=1)
-    CALL Draw_Curve(N_grid, S_mean, NPTS, 'L')
-
-    CALL Draw_Legend(leg_lbl(1:n_leg), leg_clr(1:n_leg), leg_sty(1:n_leg), &
-         n_leg, DASHES=leg_dsh(1:n_leg))
-    CALL Finish_Figure('crossfire_survival.svg')
-END SUBROUTINE PLOT_CROSSFIRE_SURVIVAL
-
-!*******************************************************
-!MKM RBE vs y_D (water) overkill turnover curve with colony shell overlay
-SUBROUTINE PLOT_RBE_OVERKILL_CURVE
-    INTEGER, PARAMETER :: NL = 350
-    INTEGER :: I, K, cid, n_rep, n_leg
-    INTEGER :: rep_ids(6), leg_dsh(7), leg_mkr(7)
-    REAL(8) :: rep_r(6), z0, zd_v, zds_v, aa_v, sv_v, det, dx_v
-    REAL(8) :: ax_ylo, ax_yhi, y_step, sx, sy, xmax_y, x_step, ymax_rbe
-    REAL(8) :: Y_grid(NL), RBE_th(NL)
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, alpha_a, sv, rb, yD, yStar
-    CHARACTER(LEN=34) :: leg_lbl(7), leg_clr(7), r_str, dt_str, y0_str
-    CHARACTER(LEN=1) :: leg_sty(7)
-
-    IF (bio_target_dose <= 0.0d0 .OR. bio_beta_x <= 0.0d0) RETURN
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, alpha_a, sv, rb, yD, yStar)
-    CALL SELECT_REP_CELLS(rep_ids, rep_r, n_rep)
-    IF (n_rep <= 0) RETURN
-
-    xmax_y = 250.0d0
-    DO K = 1, n_rep
-       xmax_y = MAX(xmax_y, yD(rep_ids(K)) * 1.15d0)
-    END DO
-    xmax_y = CEILING(xmax_y / 50.0d0) * 50.0d0
-
-    z0 = (0.204d0 * MKM_Y0) / (WATER_RHO * (bio_domain_d**2))
-
-    DO I = 1, NL
-       Y_grid(I) = real(I, 8) * (xmax_y / real(NL, 8))
-       zd_v  = (0.204d0 * Y_grid(I)) / (WATER_RHO * (bio_domain_d**2))
-       zds_v = (z0**2 / zd_v) * (1.0d0 - EXP(-(zd_v**2) / (z0**2)))
-       aa_v  = bio_alpha_x + bio_beta_x * zds_v
-       sv_v  = EXP(-aa_v * bio_target_dose - bio_beta_x * (bio_target_dose**2))
-       det   = bio_alpha_x**2 - 4.0d0 * bio_beta_x * LOG(MAX(sv_v, 1.0d-30))
-       dx_v  = (-bio_alpha_x + SQRT(MAX(0.0d0, det))) / (2.0d0 * bio_beta_x)
-       RBE_th(I) = dx_v / bio_target_dose
-    END DO
-
-    ymax_rbe = MAXVAL(RBE_th)
-    DO K = 1, n_rep
-       ymax_rbe = MAX(ymax_rbe, rb(rep_ids(K)))
-    END DO
-
-    CALL CALC_NICE_AXIS(1.0d0, ymax_rbe * 1.04d0, ax_ylo, ax_yhi, &
-         y_step, LOCK_ZERO=.FALSE.)
-    CALL NUM2STR(bio_target_dose, dt_str)
-    CALL NUM2STR(MKM_Y0, y0_str)
-    x_step = 50.0d0
-    IF (xmax_y > 400.0d0) x_step = 100.0d0
-
-    CALL Begin_Figure(1140, 730, 300)
-    CALL Set_Title('RBE vs. y_D (WATER): MKM SATURATION & OVERKILL', &
-         'Target Dose = ' // TRIM(dt_str) // ' Gy  |  y_0 = ' // TRIM(y0_str) // ' keV/um (Water)')
-    CALL Set_Scale(.FALSE., .FALSE.)
-
-    CALL Draw_Axes(0.0d0, xmax_y, ax_ylo, ax_yhi, &
-         'Dose-Mean Lineal Energy in Water, y_D [keV/um]', 'RBE', &
-         XSVG_OPT='Dose-Mean Lineal Energy in Water, y<tspan dy="4" font-size="11">D</tspan>' // &
-         '<tspan dy="-4"> [keV/&#956;m]</tspan>', &
-         XSTEP_OPT=x_step, YSTEP_OPT=y_step)
-
-    !single-y water MKM envelope
-    CALL Set_Color('#374151')
-    CALL Set_Style(LW=2.2d0, DASH=1, OPACITY=1.0d0, LAYER=1)
-    CALL Draw_Curve(Y_grid, RBE_th, NL, 'L')
-
-    leg_lbl(1) = 'Single-y MKM Envelope'
-    leg_clr(1) = '#374151'
-    leg_sty(1) = 'L'
-    leg_dsh(1) = 1
-    leg_mkr(1) = 1
-
-    !simulated colony shells (true y-spectrum MKM RBE vs y_D)
-    DO K = 1, n_rep
-       cid = rep_ids(K)
-       CALL DATA_TO_SCREEN(yD(cid), rb(cid), sx, sy)
-       CALL DRAW_MARKER_AT(sx, sy, K, 5.5d0, PUB_PALETTE(K), 2)
-
-       leg_clr(K+1) = PUB_PALETTE(K)
-       leg_sty(K+1) = 'S'
-       leg_dsh(K+1) = 0
-       leg_mkr(K+1) = K
-       CALL NUM2STR(rep_r(K), r_str)
-       leg_lbl(K+1) = 'Cell ' // ISTR(cid) // ' (r=' // TRIM(r_str) // ' um)'
-    END DO
-
-    n_leg = n_rep + 1
-    CALL Draw_Legend(leg_lbl(1:n_leg), leg_clr(1:n_leg), leg_sty(1:n_leg), &
-         n_leg, DASHES=leg_dsh(1:n_leg), MARKERS=leg_mkr(1:n_leg))
-    CALL Finish_Figure('rbe_vs_yd_overkill.svg')
-END SUBROUTINE PLOT_RBE_OVERKILL_CURVE
-
-!*******************************************************
-!2D spatial colony RBE heatmap with optional alpha particle tracks
-SUBROUTINE PLOT_COLONY_2D_MAP
+  !*******************************************************
+  !2D spatial colony cell-specific survival map with alpha particle tracks
+  SUBROUTINE PLOT_COLONY_2D_SURVIVAL_MAP
     INTEGER :: I, K, ios, u_trk, pid, prev_pid, gen_i, ptype_i, n_seg, leg_rows
     REAL(8) :: xmin_bb, xmax_bb, ymin_bb, ymax_bb
     REAL(8) :: x_c, y_c, span, half_s, ax_lo, ax_hi, step_xy, px_per_um
     REAL(8) :: cx_um, cy_um, rc_um, rn_um, sx, sy, z_slice, z_tol
-    REAL(8) :: tx, ty, tz, te, px, py, rbe_min, rbe_max, t_norm
+    REAL(8) :: tx, ty, tz, te, px, py, t_norm, s_pop, a0
     REAL(8) :: cb_x, cb_y, cb_w, cb_h, band_h, tick_y, tick_v
     LOGICAL :: has_tracks
     CHARACTER(LEN=256) :: trk_file, line
-    CHARACTER(LEN=24) :: fill_hex, txt_clr, v_str
-    REAL(8), DIMENSION(num_cells) :: zF, zD, letD, lam, p0, alpha_a, sv, rb
+    CHARACTER(LEN=24) :: fill_hex, txt_clr, v_str, dt_str, sp_str
+    REAL(8), DIMENSION(num_cells) :: yD, yStar, aa, rb, d_sc, sv_c
 
-    CALL COMPUTE_CELL_RADIOBIO(zF, zD, letD, lam, p0, alpha_a, sv, rb)
+    CALL COMPUTE_CELL_RADIOBIO(yD, yStar, aa, rb, d_sc, sv_c, s_pop, a0)
+    CALL NUM2STR(bio_target_dose, dt_str)
+    CALL NUM2STR(s_pop, sp_str)
 
     z_slice = 0.5d0 * (MINVAL(cells_z) + MAXVAL(cells_z))
     z_tol = MAX(1.0d-4, 1.2d0 * MAXVAL(cells_r_cyto))
@@ -2672,25 +2264,9 @@ SUBROUTINE PLOT_COLONY_2D_MAP
     CALL CALC_NICE_AXIS(x_c - half_s, x_c + half_s, ax_lo, ax_hi, step_xy)
     half_s = MAX(ABS(ax_hi - x_c), ABS(x_c - ax_lo))
 
-    rbe_min = HUGE(1.0d0)
-    rbe_max = -HUGE(1.0d0)
-    DO I = 1, num_cells
-       IF (hit_events_nuc(I) > 0) THEN
-          rbe_min = MIN(rbe_min, rb(I))
-          rbe_max = MAX(rbe_max, rb(I))
-       END IF
-    END DO
-    IF (rbe_min == HUGE(1.0d0)) THEN
-       rbe_min = 1.0d0
-       rbe_max = 2.0d0
-    ELSE IF (ABS(rbe_max - rbe_min) < 1.0d-4) THEN
-       rbe_min = MAX(1.0d0, rbe_min - 0.2d0)
-       rbe_max = rbe_max + 0.2d0
-    END IF
-
     CALL Begin_Figure(1000, 772, 285)
-    CALL Set_Title('2D COLONY GEOMETRY, TRACKS & SPATIAL RBE MAP', &
-         'Midplane XY projection  |  Nucleus color: Water y-based MKM RBE')
+    CALL Set_Title('2D COLONY GEOMETRY, TRACKS & SPATIAL SURVIVAL MAP', &
+         'Midplane XY | Mean D = ' // TRIM(dt_str) // ' Gy | S_pop = ' // TRIM(sp_str))
     CALL Set_Scale(.FALSE., .FALSE.)
 
     CALL Draw_Axes(x_c - half_s, x_c + half_s, y_c - half_s, y_c + half_s, &
@@ -2754,17 +2330,12 @@ SUBROUTINE PLOT_COLONY_2D_MAP
        CALL ADD_CIRCLE(sx, sy, rc_um * px_per_um, 'none', '#06B6D4', &
             1.5d0, 0.90d0, 1, 1)
 
-       IF (hit_events_nuc(I) > 0) THEN
-          t_norm = (rb(I) - rbe_min) / (rbe_max - rbe_min)
-          CALL COLORMAP_PLASMA(t_norm, fill_hex)
-          IF (t_norm < 0.62d0) THEN
-             txt_clr = '#FFFFFF'
-          ELSE
-             txt_clr = '#111111'
-          END IF
+       t_norm = MIN(1.0d0, MAX(0.0d0, sv_c(I)))
+       CALL COLORMAP_PLASMA(t_norm, fill_hex)
+       IF (t_norm < 0.62d0) THEN
+          txt_clr = '#FFFFFF'
        ELSE
-          fill_hex = '#E5E7EB'
-          txt_clr = '#374151'
+          txt_clr = '#111111'
        END IF
 
        CALL ADD_CIRCLE(sx, sy, rn_um * px_per_um, fill_hex, '#111111', &
@@ -2791,8 +2362,8 @@ SUBROUTINE PLOT_COLONY_2D_MAP
     cb_h = 320.0d0
     band_h = cb_h / 50.0d0
 
-    CALL ADD_TEXT_EX(cb_x + 0.5d0*cb_w, cb_y - 12.0d0, 'MKM RBE', 'MKM RBE', &
-         0, 13, .TRUE., 'C', '#111111', 3)
+    CALL ADD_TEXT_EX(cb_x + 0.5d0*cb_w, cb_y - 12.0d0, 'Cell S_i', &
+         'Cell S<tspan dy="3" font-size="10">i</tspan>', 0, 13, .TRUE., 'C', '#111111', 3)
 
     DO K = 1, 50
        t_norm = real(K - 1, 8) / 49.0d0
@@ -2804,7 +2375,7 @@ SUBROUTINE PLOT_COLONY_2D_MAP
 
     DO K = 0, 4
        tick_y = cb_y + cb_h - (real(K, 8) / 4.0d0) * cb_h
-       tick_v = rbe_min + (real(K, 8) / 4.0d0) * (rbe_max - rbe_min)
+       tick_v = real(K, 8) / 4.0d0
        CALL Set_Color('#111111')
        CALL Set_Style(LW=1.4d0, DASH=0, LAYER=3)
        CALL ADD_LINE_F(cb_x + cb_w, tick_y, cb_x + cb_w + 6.0d0, tick_y)
@@ -2820,7 +2391,8 @@ SUBROUTINE PLOT_COLONY_2D_MAP
     CALL ADD_CIRCLE(cb_x + 22.0d0, cb_y + cb_h + 48.0d0, 7.0d0, &
          '#CC4778', '#111111', 1.2d0, 1.0d0, 0, 3)
     CALL ADD_TEXT_EX(cb_x + 40.0d0, cb_y + cb_h + 52.0d0, &
-         'Nucleus (RBE)', 'Nucleus (RBE)', 0, 12, .FALSE., 'L', '#111111', 3)
+         'Nucleus (S_i)', 'Nucleus (S<tspan dy="3" font-size="9">i</tspan>' // &
+         '<tspan dy="-3">)</tspan>', 0, 12, .FALSE., 'L', '#111111', 3)
 
     CALL ADD_CIRCLE(cb_x + 22.0d0, cb_y + cb_h + 76.0d0, 8.0d0, &
          'none', '#06B6D4', 1.5d0, 1.0d0, 1, 3)
@@ -2841,12 +2413,12 @@ SUBROUTINE PLOT_COLONY_2D_MAP
             'Point Source', 'Point Source', 0, 12, .FALSE., 'L', '#111111', 3)
     END IF
 
-    CALL Finish_Figure('colony_rbe_map_2d.svg')
-END SUBROUTINE PLOT_COLONY_2D_MAP
+    CALL Finish_Figure('colony_survival_map_2d.svg')
+  END SUBROUTINE PLOT_COLONY_2D_SURVIVAL_MAP
 
-!*******************************************************
-!orthonormal 3D world-to-screen projection with camera depth
-PURE SUBROUTINE PROJ_3D(XW, YW, ZW, XC, YC, ZC, SCALE_PX, CX_S, CY_S, SX, SY, DEPTH)
+  !*******************************************************
+  !orthonormal 3D world-to-screen projection with camera depth
+  PURE SUBROUTINE PROJ_3D(XW, YW, ZW, XC, YC, ZC, SCALE_PX, CX_S, CY_S, SX, SY, DEPTH)
     REAL(8), INTENT(IN) :: XW, YW, ZW, XC, YC, ZC, SCALE_PX, CX_S, CY_S
     REAL(8), INTENT(OUT) :: SX, SY, DEPTH
     REAL(8), PARAMETER :: DEG2RAD = ACOS(-1.0d0) / 180.0d0
@@ -2866,10 +2438,10 @@ PURE SUBROUTINE PROJ_3D(XW, YW, ZW, XC, YC, ZC, SCALE_PX, CX_S, CY_S, SX, SY, DE
 
     SX = CX_S + SCALE_PX * U_R
     SY = CY_S - SCALE_PX * U_UP
-END SUBROUTINE PROJ_3D
+  END SUBROUTINE PROJ_3D
 
-!*******************************************************
-SUBROUTINE PLOT_COLONY_3D_STRUCTURE
+  !*******************************************************
+  SUBROUTINE PLOT_COLONY_3D_STRUCTURE
     INTEGER, PARAMETER :: NSEG_SPH = 20
     INTEGER :: I, J, M, IDX, TMP_ID, NT_X, NT_Y, NT_Z
     INTEGER :: ios, u_trk, pid, prev_pid, gen_i, ptype_i, n_seg, leg_n
@@ -3226,6 +2798,6 @@ SUBROUTINE PLOT_COLONY_3D_STRUCTURE
          leg_n, DASHES=leg_dsh(1:leg_n), MARKERS=leg_mkr(1:leg_n))
 
     CALL Finish_Figure('colony_structure_3d.svg')
-END SUBROUTINE PLOT_COLONY_3D_STRUCTURE
+  END SUBROUTINE PLOT_COLONY_3D_STRUCTURE
 
 END MODULE CACPLOTTER
