@@ -1,4 +1,4 @@
-![CyricAlphaCell Logo](logo.png)
+![CyricAlphaCell Logo](img/logo.png)
 
 *The banner above was generated directly with CyricAlphaCell: individual spherical cells are arranged to spell out the software name, with an alpha point source placed above the letters emitting radial particle tracks.*
 
