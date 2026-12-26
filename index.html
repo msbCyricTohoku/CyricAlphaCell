@@ -12,7 +12,7 @@
   --border: #e2e8f0; --border-strong: #cbd5e1;
   --primary: #e11d48; --primary-hover: #be123c; --primary-soft: #ffe4e6;
   --accent: #2563eb; --accent-soft: #dbeafe;
-  --success: #059669; --success-soft: #d1fae5;
+  --success: #059669; --success-hover: #047857; --success-soft: #d1fae5;
   --warn: #d97706; --warn-soft: #fef3c7;
   --danger: #dc2626; --danger-soft: #fee2e2;
   --radius: 8px;
@@ -58,6 +58,8 @@ header {
 .btn-xs { padding: 3px 7px; font-size: 11px; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+.btn-run { background: var(--success); color: #fff; }
+.btn-run:hover:not(:disabled) { background: var(--success-hover); }
 .btn-dark { background: #1e293b; color: #f8fafc; border-color: #334155; }
 .btn-dark:hover:not(:disabled) { background: #334155; }
 .btn-manual { background: #1d4ed8; color: #fff; border-color: #3b82f6; }
@@ -150,7 +152,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
 }
 .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
-.cell-list-wrap { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.cell-list-wrap { max-height: 210px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
 .cell-table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: var(--font-mono); }
 .cell-table th {
   position: sticky; top: 0; background: #f1f5f9; text-align: left; padding: 5px 6px;
@@ -198,7 +200,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
 .mono { font-family: var(--font-mono); }
 
 #inspector {
-  width: 295px; background: var(--surface); border-left: 1px solid var(--border);
+  width: 305px; background: var(--surface); border-left: 1px solid var(--border);
   display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto; flex-shrink: 0; z-index: 12;
 }
 .empty-inspector {
@@ -277,7 +279,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
   color: #0f172a; margin: 8px 0 12px; white-space: pre-wrap;
 }
 .code-preview {
-  width: 100%; height: 420px; font-family: var(--font-mono); font-size: 12px;
+  width: 100%; height: 380px; font-family: var(--font-mono); font-size: 12px;
   background: #0f172a; color: #e2e8f0; border: none; border-radius: 8px;
   padding: 14px; resize: none; line-height: 1.5;
 }
@@ -289,7 +291,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
   display: inline-block; padding: 1px 6px; font-family: var(--font-mono); font-size: 11px;
   background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 4px; color: #0f172a;
 }
-@media (max-width: 1120px) { #sidebar { width: 340px; } #inspector { width: 260px; } }
+@media (max-width: 1120px) { #sidebar { width: 340px; } #inspector { width: 265px; } }
 </style>
 </head>
 <body>
@@ -315,6 +317,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
     <button class="btn btn-dark" id="import-btn">Import .i</button>
     <button class="btn btn-manual" id="manual-btn">? User Manual</button>
     <button class="btn btn-dark" id="preview-btn">Preview .i</button>
+    <button class="btn btn-run" id="run-cac-btn" title="Run current configuration via local CAC Studio launcher">▶ Run CAC</button>
     <button class="btn btn-primary" id="export-btn">Export .i File</button>
   </div>
 </header>
@@ -338,7 +341,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>nps_total</span>
-            <span class="help-dot" data-help="Total number of primary alpha particles to simulate. Use ~100,000 for fast testing, or 2,000,000–40,000,000 for publication-grade 3D colony statistics.">?</span>
+            <span class="help-dot" data-help="Total number of primary alpha particles to simulate. Use ~100,000 for fast testing, or 2,000,000 to 40,000,000 for publication-grade 3D colony statistics.">?</span>
           </div>
           <div class="input-wrap"><input type="number" id="cfg-nps" value="100000" min="1" step="10000"></div>
         </div>
@@ -382,7 +385,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>max_tracks</span>
-            <span class="help-dot" data-help="Maximum number of 3D alpha trajectories saved to tracks.dat for visualization. Keep around 300–500 to avoid oversized text files.">?</span>
+            <span class="help-dot" data-help="Maximum number of 3D alpha trajectories saved to tracks.dat for visualization. Keep around 300 to 500 to avoid oversized text files.">?</span>
           </div>
           <div class="input-wrap"><input type="number" id="cfg-tracks" value="500" min="0" step="50"></div>
         </div>
@@ -402,7 +405,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>save SVG</span>
-            <span class="help-dot" data-help="Automatically exports native vector graphics (*.svg) for dose, hits, LET_D, y*d(y), y_D, y*, survival, and RBE into the output folder (1 = On, 0 = Off).">?</span>
+            <span class="help-dot" data-help="Automatically exports 9 native vector graphics (*.svg) for dose, hits, y*d(y), y_D, y*, cell/population survival, RBE, and 2D/3D colony geometry (1 = On, 0 = Off).">?</span>
           </div>
           <div class="input-wrap" style="justify-content:flex-end;">
             <label class="toggle-switch">
@@ -416,7 +419,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>render window</span>
-            <span class="help-dot" data-help="Opens an interactive X11 plot window after simulation (1 = On, 0 = Off). Keep Off (0) on headless Linux servers or batch clusters.">?</span>
+            <span class="help-dot" data-help="Opens an interactive X11 plot window after simulation (1 = On, 0 = Off). Keep Off (0) on headless Linux servers or when running from Studio.">?</span>
           </div>
           <div class="input-wrap" style="justify-content:flex-end;">
             <label class="toggle-switch">
@@ -458,7 +461,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>src_E0</span>
-            <span class="help-dot" data-help="Initial kinetic energy of emitted alpha particles in MeV (typical alpha emitters span 4.0–8.8 MeV).">?</span>
+            <span class="help-dot" data-help="Initial kinetic energy of emitted alpha particles in MeV (typical alpha emitters span 4.0 to 8.8 MeV).">?</span>
           </div>
           <div class="input-wrap">
             <input type="number" id="cfg-srce0" value="5.3" min="0.1" max="20" step="0.01">
@@ -517,7 +520,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field">
           <div class="label-wrap">
             <span>Microdosimetry SED Mode</span>
-            <span class="help-dot" data-help="Choose 'internal' to generate the liquid-water lineal-energy kernel y*d(y|E) automatically via CAC's built-in WHK radial-dose + site-restricted Bohr straggling model (validated against Geant4-DNA), or 'file' to load an external lookup table (e.g., PHITS [T-SED]).">?</span>
+            <span class="help-dot" data-help="Choose 'internal' to generate the liquid-water lineal-energy kernel y*d(y|E) automatically via CAC's built-in WHK radial-dose + site-restricted Bohr straggling model, or 'file' to load an external lookup table.">?</span>
           </div>
           <select id="cfg-sed-mode" class="field-select">
             <option value="internal">internal — Built-in CAC SED (WHK + Bohr)</option>
@@ -528,9 +531,9 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div id="sed-file-box" class="field" style="display:none;">
           <div class="label-wrap">
             <span>External SED Table Path</span>
-            <span class="help-dot" data-help="Path to a pre-tabulated liquid-water y*d(y|E) database (e.g., data/water_ydy_0.5um.dat). Its site diameter must match Domain 'd' in the Bio (MKM) tab.">?</span>
+            <span class="help-dot" data-help="Path to a pre-tabulated liquid-water y*d(y|E) database (e.g., data/water_ydy_0.6um.dat). Its site diameter must match Domain 'd' in the Bio (MKM) tab.">?</span>
           </div>
-          <input type="text" id="cfg-sed-file" value="data/water_ydy_0.5um.dat">
+          <input type="text" id="cfg-sed-file" value="data/water_ydy_0.6um.dat">
         </div>
 
         <div class="grid-3">
@@ -551,7 +554,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
           <div class="field">
             <div class="label-wrap">
               <span>A_eff</span>
-              <span class="help-dot" data-help="Effective mass number of the target medium corresponding to Z_eff (Z_eff/A_eff governs electron density in Bohr straggling).">?</span>
+              <span class="help-dot" data-help="Effective mass number of the target medium corresponding to Z_eff.">?</span>
             </div>
             <input type="number" id="cfg-aeff" value="13.36" min="1" step="0.01">
           </div>
@@ -573,32 +576,31 @@ input[readonly] { background: #e2e8f0; color: #475569; }
 
         <div class="field">
           <div class="label-wrap">
-            <span>Tissue Radiosensitivity Presets</span>
-            <span class="help-dot" data-help="Applies standard reference X-ray linear-quadratic parameters (alpha_X, beta_X) and domain diameter d for each tissue type.">?</span>
+            <span>Calibrated MKM Parameter Sets</span>
+            <span class="help-dot" data-help="Applies published MKM parameter sets (d, alpha_X, beta_X, y_0, y_D,X) for reference HSG cells. Sato et al. (2009) is calibrated with PHITS original [T-SED].">?</span>
           </div>
           <div class="preset-chips">
-            <button class="chip" data-bio="default">Standard (a/b=9 Gy)</button>
-            <button class="chip" data-bio="tumor">Solid Tumor (a/b=5 Gy)</button>
-            <button class="chip" data-bio="bronchial">Bronchial (a/b=10 Gy)</button>
-            <button class="chip" data-bio="stem">Stem Niche (a/b=10 Gy)</button>
+            <button class="chip" data-bio="hsg2009">HSG (Sato 2009)</button>
+            <button class="chip" data-bio="hsg2006">HSG (Kase 2006)</button>
+            <button class="chip" data-bio="co60">HSG + Co-60 Ref</button>
           </div>
         </div>
 
         <div class="field-row">
           <div class="label-wrap">
             <span>Domain 'd'</span>
-            <span class="help-dot" data-help="Sub-nuclear liquid-water microdosimetric site diameter in µm for y-based MKM. Validated continuum range: 0.01–2.0 µm (10–2000 nm); standard alpha MKM value is 0.5 µm. Must match the external SED file if SED Mode = file.">?</span>
+            <span class="help-dot" data-help="Sub-nuclear liquid-water microdosimetric site diameter d = 2*r_d in µm. Sato et al. (2009) HSG uses d = 0.600 µm (r_d = 0.300 µm). Validated range: 0.01 to 2.0 µm.">?</span>
           </div>
           <div class="input-wrap">
-            <input type="number" id="cfg-mkm-d" value="0.5" min="0.01" step="0.01">
+            <input type="number" id="cfg-mkm-d" value="0.600" min="0.01" step="0.01">
             <span class="unit-tag">µm</span>
           </div>
         </div>
 
         <div class="field-row">
           <div class="label-wrap">
-            <span>Ref Target Dose</span>
-            <span class="help-dot" data-help="Reference macroscopic dose D (in Gy) at which surviving fraction S(D) and Relative Biological Effectiveness (RBE) are reported per cell.">?</span>
+            <span>Target Mean Dose</span>
+            <span class="help-dot" data-help="Target colony-mean nuclear dose D (Gy) used to scale cell-specific nuclear doses D_i = D_i_CAC * (D / D_all_CAC) for population survival S_pop, and also as the uniform dose for iso-dose RBE.">?</span>
           </div>
           <div class="input-wrap">
             <input type="number" id="cfg-mkm-dose" value="2.0" min="0.01" step="0.1">
@@ -609,10 +611,10 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>X-ray alpha_X</span>
-            <span class="help-dot" data-help="Linear LQ cell-killing coefficient for reference low-LET X-ray irradiation (Gy^-1).">?</span>
+            <span class="help-dot" data-help="Linear LQ cell-killing coefficient for reference photon irradiation (Gy^-1). Sato et al. (2009) HSG 200 kVp X-rays: 0.192 Gy^-1.">?</span>
           </div>
           <div class="input-wrap">
-            <input type="number" id="cfg-mkm-alpha" value="0.18" min="0.001" step="0.01">
+            <input type="number" id="cfg-mkm-alpha" value="0.192" min="0.001" step="0.001">
             <span class="unit-tag">Gy⁻¹</span>
           </div>
         </div>
@@ -620,17 +622,41 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <div class="field-row">
           <div class="label-wrap">
             <span>X-ray beta_X</span>
-            <span class="help-dot" data-help="Quadratic LQ coefficient for reference X-rays (Gy^-2). Couples with saturation-corrected liquid-water lineal energy y* via alpha_alpha = alpha_X + beta_X * z_1D*.">?</span>
+            <span class="help-dot" data-help="Quadratic LQ coefficient for reference photons (Gy^-2). Sato et al. (2009) HSG: 0.050 Gy^-2.">?</span>
           </div>
           <div class="input-wrap">
-            <input type="number" id="cfg-mkm-beta" value="0.02" min="0.0001" step="0.005">
+            <input type="number" id="cfg-mkm-beta" value="0.050" min="0.0001" step="0.005">
             <span class="unit-tag">Gy⁻²</span>
           </div>
         </div>
 
+        <div class="field-row">
+          <div class="label-wrap">
+            <span>Saturation y_0</span>
+            <span class="help-dot" data-help="MKM overkill saturation parameter y_0 in keV/µm. Sato et al. (2009) HSG uses 108.0 keV/µm; Kase et al. (2006) uses 150.0 keV/µm.">?</span>
+          </div>
+          <div class="input-wrap">
+            <input type="number" id="cfg-mkm-y0" value="108.0" min="1" step="1">
+            <span class="unit-tag">keV/µm</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="label-wrap">
+            <span>Ref Photon y_D,X</span>
+            <span class="help-dot" data-help="Reference photon dose-mean lineal energy y_D,X in keV/µm used to derive alpha_0 = alpha_X - beta_X * z_1D,X. Examples: 4.04 keV/µm (200 kVp X-rays, Sato 2009), 4.30 keV/µm (Kase 2006), 2.34 to 2.36 keV/µm (Co-60 / 6 MV, Okamoto 2011).">?</span>
+          </div>
+          <div class="input-wrap">
+            <input type="number" id="cfg-mkm-ydx" value="4.04" min="0" step="0.01">
+            <span class="unit-tag">keV/µm</span>
+          </div>
+        </div>
+
         <div class="metric-strip">
-          <div class="metric-box"><span>Reference alpha/beta</span><strong id="metric-ab">9.00 Gy</strong></div>
-          <div class="metric-box"><span>X-ray Survival @ Ref D</span><strong id="metric-sx">64.4%</strong></div>
+          <div class="metric-box"><span>Derived alpha_0</span><strong id="metric-a0">0.0775 Gy⁻¹</strong></div>
+          <div class="metric-box"><span>Ref z_1D,X</span><strong id="metric-z1dx">2.29 Gy</strong></div>
+          <div class="metric-box"><span>Reference alpha/beta</span><strong id="metric-ab">3.84 Gy</strong></div>
+          <div class="metric-box"><span>X-ray Survival @ Ref D</span><strong id="metric-sx">55.8%</strong></div>
         </div>
       </div>
     </div>
@@ -703,8 +729,12 @@ input[readonly] { background: #e2e8f0; color: #475569; }
       <div class="card">
         <div class="card-header">
           <h4 class="card-title">Cell Roster (<span id="roster-count">0</span>)</h4>
-          <span class="unit-tag">Click row to select</span>
+          <div class="row" style="gap:4px;">
+            <button id="select-all-btn" class="btn btn-accent-soft btn-xs" title="Select all cells for bulk editing (Ctrl+A)">Select All</button>
+            <button id="clear-sel-btn" class="btn btn-outline btn-xs" title="Clear selection">Clear</button>
+          </div>
         </div>
+        <div class="unit-tag">Click to select · Ctrl/Shift+Click to multi-select</div>
         <div class="cell-list-wrap">
           <table class="cell-table">
             <thead><tr><th>ID</th><th>X,Y,Z (µm)</th><th>Rc (µm)</th><th>Prob</th></tr></thead>
@@ -718,7 +748,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
   <main id="viewport-area">
     <div id="welcome-banner" class="welcome-banner">
       <div>
-        <strong>CyricAlphaCell Studio v1.0.1:</strong> Load a benchmark case above, click <strong>? User Manual</strong> for a plain-language guide, or hover any <strong>?</strong> icon for parameter help.
+        <strong>CyricAlphaCell Studio v1.0.1:</strong> Load a benchmark case above, use <strong>Select All</strong> for bulk cell edits, or click <strong>▶ Run CAC</strong> with the local launcher.
       </div>
       <button id="dismiss-welcome" class="btn btn-outline btn-xs">Got it</button>
     </div>
@@ -763,7 +793,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
       </div>
       <div class="status-right">
         <span id="status-cursor" class="mono">Cursor: 0.0, 0.0 µm</span>
-        <span id="status-hint">Drag cell to move · Scroll to zoom · Drag empty space to pan</span>
+        <span id="status-hint">Drag cell to move · Ctrl+Click multi-select · Scroll to zoom</span>
       </div>
     </div>
   </main>
@@ -777,7 +807,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
     <div id="empty-inspector" class="empty-inspector">
       <div class="empty-icon">◎</div>
       <div><strong>No Cell Selected</strong></div>
-      <div style="font-size:12px;">Click any cell in the viewport or roster to inspect its 3D coordinates, radii, nearest-neighbor clearance, and source probability.</div>
+      <div style="font-size:12px;">Click a cell to inspect it, or use <strong>Select All</strong> / <strong>Ctrl+Click</strong> to bulk-edit radii and source weights.</div>
     </div>
 
     <div id="cell-editor" style="display:none; flex-direction:column; gap:10px;">
@@ -802,7 +832,7 @@ input[readonly] { background: #e2e8f0; color: #475569; }
       <div class="card">
         <div class="card-header">
           <div class="card-title">Source Probability</div>
-          <span class="help-dot" data-help="Relative alpha emission probability (0.0 to 1.0) inside this cell's nucleus when src_mode = 2. Supports fractional weights like 0.05 or 0.40.">?</span>
+          <span class="help-dot" data-help="Relative alpha emission probability (0.0 to 1.0) inside this cell's nucleus when src_mode = 2.">?</span>
         </div>
         <div class="row">
           <input type="range" id="edit-prob-range" min="0" max="1" step="0.01" style="flex:1; accent-color: var(--primary);">
@@ -821,6 +851,49 @@ input[readonly] { background: #e2e8f0; color: #475569; }
         <button id="clone-cell-btn" class="btn btn-outline">Clone</button>
         <button id="delete-cell-btn" class="btn btn-danger-outline">Delete</button>
       </div>
+    </div>
+
+    <div id="bulk-editor" style="display:none; flex-direction:column; gap:10px;">
+      <div class="info-callout" style="margin:0; font-size:11.5px;">
+        Positions are preserved. Leave any field blank to keep each cell's current value. Radii and 3D overlaps are validated before applying as a single undoable action.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Bulk Geometry & Weights</div>
+        <div class="field">
+          <div class="label-wrap">
+            <span>R_nuc (cm)</span>
+            <span class="unit-tag" id="bulk-rnuc-um">Unchanged</span>
+          </div>
+          <input type="text" id="bulk-rnuc" placeholder="Leave blank to keep">
+        </div>
+        <div class="field">
+          <div class="label-wrap">
+            <span>R_cyto (cm)</span>
+            <span class="unit-tag" id="bulk-rcyto-um">Unchanged</span>
+          </div>
+          <input type="text" id="bulk-rcyto" placeholder="Leave blank to keep">
+        </div>
+        <div class="field">
+          <div class="label-wrap">
+            <span>Source_Probability</span>
+            <span class="unit-tag">0.0 to 1.0</span>
+          </div>
+          <input type="text" id="bulk-prob" placeholder="Leave blank to keep">
+        </div>
+        <button id="apply-bulk-btn" class="btn btn-solid">Apply to Selected Cells</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Distributed Source Weights</div>
+        <div class="field" style="gap:6px;">
+          <button id="bulk-equal-btn" class="btn btn-outline btn-sm">Equal Weights on Selected (Sum = 1.0)</button>
+          <button id="bulk-norm-btn" class="btn btn-outline btn-sm">Normalize All Weights to 1.0</button>
+          <button id="bulk-zero-btn" class="btn btn-outline btn-sm">Set Selected Weights to 0.0</button>
+        </div>
+      </div>
+
+      <button id="bulk-clear-sel-btn" class="btn btn-outline btn-sm">Clear Selection</button>
     </div>
 
     <div class="legend-card">
@@ -852,84 +925,57 @@ input[readonly] { background: #e2e8f0; color: #475569; }
     <div class="modal-body">
       <div id="m-overview" class="modal-section active">
         <h4>What Is CyricAlphaCell (C.A.C)?</h4>
-        <p><strong>CyricAlphaCell</strong> is a fast, open-source Fortran Monte Carlo simulator built to answer a central question in targeted alpha therapy and radiation protection: <em>when an alpha emitter decays inside or near a 3D cluster of living cells, how much radiation energy hits each cell's nucleus, and how likely is each cell to survive?</em></p>
+        <p><strong>CyricAlphaCell</strong> is a fast, open-source Fortran Monte Carlo simulator for 3D cellular alpha-particle dosimetry, liquid-water microdosimetry, and MKM radiobiology.</p>
         <div class="info-callout">
-          <strong>In simple terms:</strong> Alpha particles travel only a few cell diameters (~35–75 µm) and deposit dense, localized energy along their path. C.A.C tracks millions of alpha particles through a 3D cell colony, scores both <strong>self-dose</strong> (from decays inside a cell) and <strong>cross-fire dose</strong> (from neighboring cells), computes microscopic lineal-energy spectra in liquid water, and predicts <strong>cell survival</strong> and <strong>Relative Biological Effectiveness (RBE)</strong> for every cell.
+          <strong>In simple terms:</strong> C.A.C tracks millions of alpha particles through a 3D cell colony, scores self-dose and cross-fire dose, computes liquid-water lineal-energy spectra, and predicts cell-specific survival <strong>S_i</strong>, population survival <strong>S_pop</strong>, and iso-dose <strong>RBE</strong>.
         </div>
-        <h4>What's New in v1.0.1?</h4>
+        <h4>Key Features</h4>
         <ul>
-          <li><strong>Dual-Medium Consistency:</strong> Alpha slowing-down and cellular absorbed dose use the real tissue medium (muscle, water, or adipose), while LET and microdosimetry are scored in unit-density liquid water (<code>1.0 g/cm³</code>) for exact comparison with PHITS and Geant4-DNA.</li>
-          <li><strong>Built-In Microdosimetry Engine (<code>internal</code> SED):</strong> Computes full liquid-water lineal-energy spectra <code>y·d(y)</code> on the fly (WHK radial dose + site-restricted Bohr straggling) across <code>0.01–2.0 µm</code>, validated within <1% median error against Geant4-DNA.</li>
-          <li><strong>Optional External SED Lookup (<code>file</code>):</strong> Supports plug-in <code>y·d(y|E)</code> databases (e.g., PHITS <code>[T-SED]</code>) for direct cross-code benchmarking.</li>
+          <li><strong>Dual-Medium Consistency:</strong> Transport and absorbed doses use the real tissue medium, while LET and microdosimetry are scored in unit-density liquid water (<code>1.0 g/cm³</code>).</li>
+          <li><strong>Reference-Photon Calibration & Population Survival:</strong> Derives <code>alpha_0 = alpha_X - beta_X * z_1D,X</code> from configurable <code>y_D,X</code> and <code>y_0</code>, scales nuclear doses to the target colony mean dose, and outputs both <code>S_i</code> and <code>S_pop</code>.</li>
+          <li><strong>Local Launcher Support:</strong> Start <code>python3 cac_studio_launcher.py</code> to run configured cases directly from Studio and open the results folder.</li>
         </ul>
       </div>
 
       <div id="m-quick" class="modal-section">
         <h4>Step-by-Step Workflow</h4>
         <ol>
-          <li><strong>Start from a Benchmark or Blank Colony:</strong> Pick one of the three paper cases from <em>Load Example Case...</em> in the top bar (Ac-225 Tumor Spheroid, Po-214 Bronchial Wall, or Po-210 Adipocyte Niche), or generate a custom 2D/3D lattice in the <em>Colony</em> tab.</li>
-          <li><strong>Set Transport & Source:</strong> Under <em>Physics</em>, choose the number of alpha histories (<code>nps_total</code>) and output directory. Under <em>Source</em>, choose point vs. nuclear source mode, alpha energy (<code>src_E0</code>), tissue stopping power (<code>.dedx</code>), liquid-water <code>.dedx</code>, and SED mode (keep <code>internal</code> unless testing an external table).</li>
-          <li><strong>Set Radiobiology (Bio / MKM):</strong> Pick a tissue preset or enter domain diameter <code>d</code> (<code>0.5 µm</code> standard for alpha MKM), reference dose <code>D</code>, and X-ray <code>alpha_X</code>, <code>beta_X</code>.</li>
-          <li><strong>Inspect & Edit 3D Geometry:</strong> Drag cells in XY, XZ, or YZ views, orbit in 3D, or click any cell to adjust coordinates, radii, and source weights. The built-in <strong>3D Guard</strong> guarantees strictly zero overlapping cells.</li>
-          <li><strong>Export & Run:</strong> Click <strong>Export .i File</strong> to save <code>inputs.i</code>, then run CyricAlphaCell from your terminal:</li>
+          <li><strong>Start from a Benchmark or Blank Colony:</strong> Pick a case from <em>Load Example Case...</em> or generate a custom 2D/3D lattice in the <em>Colony</em> tab.</li>
+          <li><strong>Bulk Edit Cells:</strong> Click <strong>Select All</strong> (or <code>Ctrl+Click</code> multiple cells) to update <code>R_nuc</code>, <code>R_cyto</code>, or source weights across selected cells without regenerating the colony.</li>
+          <li><strong>Run or Export:</strong> Click <strong>▶ Run CAC</strong> (when launched via <code>cac_studio_launcher.py</code>) to execute directly, or click <strong>Export .i File</strong> for batch/HPC runs.</li>
         </ol>
-        <div class="eq-box">$ ./cac.bin inputs.i</div>
-        <p>You can also drag and drop any existing <code>.i</code> file (v1.0.0 or v1.0.1) directly onto the canvas to inspect, edit, or upgrade it.</p>
+        <div class="eq-box">$ python3 cac_studio_launcher.py</div>
       </div>
 
       <div id="m-physics" class="modal-section">
-        <h4>Particle Transport & Bohr Straggling</h4>
-        <p>Alphas are transported through the target tissue via CSDA interpolated from NIST ASTAR stopping power tables, coupled with bounded log-normal Bohr energy-loss straggling:</p>
-        <div class="eq-box">sigma_Bohr^2 = 4 * pi * z^2 * Z_eff * e^4 * N * ds</div>
+        <h4>MKM Radiobiology & Colony Population Survival</h4>
+        <p>For a liquid-water domain of diameter <code>d</code> (µm), C.A.C derives <code>alpha_0</code> from <code>y_D,X</code>, computes cell-specific <code>alpha_i</code> from <code>y_i*</code>, scales each cell's nuclear dose to the target colony mean dose <code>D_target</code>, and evaluates population survival:</p>
+        <div class="eq-box">z_1D,X  = (0.204 * y_D,X) / (rho_w * d^2)
+alpha_0 = alpha_X - beta_X * z_1D,X
+alpha_i = alpha_0 + beta_X * (0.204 * y_i*) / (rho_w * d^2)
 
-        <h4>Liquid-Water Lineal Energy Microdosimetry (cac_sed)</h4>
-        <p>Microdosimetric spectra <code>y·d(y)</code> and dose-averaged LET <code>L_D,w</code> are evaluated in unit-density liquid water (<code>rho_w = 1.0 g/cm³</code>). In <code>internal</code> mode, C.A.C builds a 60×200 <code>y·d(y|E)</code> kernel by integrating the Waligorski–Hamm–Katz (WHK) radial dose profile over spherical chords with site-restricted Bohr straggling:</p>
-        <div class="eq-box">y_D = Integral[ y * (y*d(y)) d(ln y) ]
-y*  = (y_0^2) * Integral[ (1 - exp(-(y/y_0)^2)) * (y*d(y) / y) d(ln y) ]   (y_0 = 150 keV/um)</div>
-
-        <h4>True y-Based Microdosimetric Kinetic Model (MKM)</h4>
-        <p>For a liquid-water domain of diameter <code>d</code> (µm), saturation-corrected specific energy <code>z_1D*</code> yields cellular survival and RBE:</p>
-        <div class="eq-box">z_1D  = (0.204 * y_D) / (rho_w * d^2)
-z_1D* = (0.204 * y*)  / (rho_w * d^2)
-alpha = alpha_X + beta_X * z_1D*
-S(D)  = exp(-alpha * D - beta_X * D^2)</div>
+D_i     = D_i_CAC * (D_target / D_all_CAC)
+S_i     = exp(-alpha_i * D_i - beta_X * D_i^2)
+S_pop   = (1 / N) * Sum[ S_i ]</div>
       </div>
 
       <div id="m-format" class="modal-section">
-        <h4>Input File Structure (.i — v1.0.1)</h4>
-        <p>Whitespace-separated file ignoring <code>#</code> comments. Coordinates & radii are in <strong>cm</strong>, <code>d</code> is in <strong>µm</strong>, energies in <strong>MeV</strong>.</p>
+        <h4>Input File Structure (.i — 24 Header Lines)</h4>
         <ul>
           <li><strong>Block 1 (6 lines):</strong> <code>nps_total</code>, <code>global_ds</code>, <code>e_cut</code>, <code>use_straggling</code>, <code>max_tracks</code>, <code>output_dir</code></li>
-          <li><strong>Block 2 (9 lines):</strong> <code>src_mode</code>, <code>src_E0</code>, <code>src_x src_y src_z</code>, <code>dedx_file</code>, <code>dedx_water_file</code>, <code>sed_db_file</code> (<code>internal</code> or table path), <code>rho_mat</code>, <code>Z_eff</code>, <code>A_eff</code></li>
-          <li><strong>Block 3 (4 lines):</strong> <code>d</code>, <code>ref_dose</code>, <code>alpha_X</code>, <code>beta_X</code></li>
+          <li><strong>Block 2 (9 lines):</strong> <code>src_mode</code>, <code>src_E0</code>, <code>src_x src_y src_z</code>, <code>dedx_file</code>, <code>dedx_water_file</code>, <code>sed_db_file</code>, <code>rho_mat</code>, <code>Z_eff</code>, <code>A_eff</code></li>
+          <li><strong>Block 3 (6 lines):</strong> <code>d</code>, <code>target_mean_dose</code>, <code>alpha_X</code>, <code>beta_X</code>, <code>y_0</code>, <code>y_D,X</code></li>
           <li><strong>Block 4 (2 lines):</strong> <code>save_svg</code>, <code>render_window</code></li>
           <li><strong>Block 5 (1 + N lines):</strong> <code>num_cells</code> followed by <code>ID X Y Z R_nuc R_cyto Source_Probability</code></li>
-        </ul>
-        <h4>Generated Output Files</h4>
-        <ul>
-          <li><code>cellular_dosimetry.dat</code> — Absorbed dose & hit counts per nucleus and cytoplasm (target medium).</li>
-          <li><code>radiobiology_rbe.dat</code> — <code>z_F</code>, <code>z_1D</code>, <code>L_D,w</code>, Mean Hits, <code>P(0)</code>, Survival Fraction, RBE, <code>y_D</code>, and <code>y*</code> per cell.</li>
-          <li><code>microdosimetry_ydy_spectra.dat</code> — Liquid-water lineal energy <code>y·d(y)</code> spectrum per cell.</li>
-          <li><code>let_spectra.dat</code> — Dose-averaged liquid-water LET spectrum per cell.</li>
-          <li><code>tracks.dat</code> — 3D XYZ track coordinate projections.</li>
-          <li><code>*.svg</code> — Native vector plots (when <code>save SVG = 1</code>).</li>
         </ul>
       </div>
 
       <div id="m-keys" class="modal-section">
-        <h4>Viewport Controls</h4>
-        <ul>
-          <li><strong>Click Cell:</strong> Select cell and edit parameters in the right Inspector.</li>
-          <li><strong>Drag Cell (XY / XZ / YZ):</strong> Reposition cell in-plane with real-time 3D overlap rejection.</li>
-          <li><strong>Drag Golden Star (src_mode = 1):</strong> Move the 3D point source in any 2D plane.</li>
-          <li><strong>Drag Empty Space:</strong> Pan camera (2D) or Orbit camera (3D).</li>
-          <li><strong>Mouse Wheel:</strong> Zoom smoothly toward cursor (2D) or origin (3D).</li>
-          <li><strong>Drag & Drop <code>.i</code> File:</strong> Load any v1.0.0 or v1.0.1 input file directly onto the canvas.</li>
-        </ul>
         <h4>Keyboard Shortcuts</h4>
         <ul>
+          <li><span class="kbd">Ctrl</span> + <span class="kbd">A</span> — Select all cells (for bulk editing)</li>
           <li><span class="kbd">Ctrl</span> + <span class="kbd">Z</span> / <span class="kbd">Ctrl</span> + <span class="kbd">Y</span> — Undo / Redo geometry edit</li>
-          <li><span class="kbd">Delete</span> / <span class="kbd">Backspace</span> — Delete selected cell</li>
+          <li><span class="kbd">Delete</span> / <span class="kbd">Backspace</span> — Delete selected cell(s)</li>
           <li><span class="kbd">F</span> — Fit all cells into viewport</li>
           <li><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> — Switch XY, XZ, YZ, and 3D Orbit views</li>
         </ul>
@@ -965,18 +1011,46 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
   </div>
 </div>
 
+<div id="run-modal" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Run CyricAlphaCell (Local Launcher)</h3>
+      <button class="btn btn-outline btn-sm close-modal" data-target="run-modal">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="row" style="margin-bottom:10px; justify-content:space-between; flex-wrap:wrap;">
+        <span id="run-status-pill" class="pill pill-info">Checking local launcher...</span>
+        <span id="run-out-path" class="unit-tag"></span>
+      </div>
+      <div id="launcher-help-box" class="info-callout" style="display:none;">
+        <strong>Local launcher not detected.</strong> A standard browser page cannot execute local binaries directly. To enable the Run button, start the bundled launcher from your CyricAlphaCell folder:
+        <div class="eq-box" style="margin:6px 0 0;">python3 cac_studio_launcher.py</div>
+      </div>
+      <textarea id="run-log-textarea" class="code-preview" style="height:340px;" readonly></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="open-results-btn" disabled>Open Results Folder</button>
+      <button class="btn btn-run" id="start-run-btn" disabled>▶ Start Simulation</button>
+    </div>
+  </div>
+</div>
 <script>
 (function() {
   const CLEARANCE = 1.001;
   const CM_TO_UM = 10000;
+  const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:') ? '' : 'http://127.0.0.1:8765';
 
   const state = {
-    cells: [], selectedIndex: -1, viewMode: 'xy', showIds: true, showGrid: true,
+    cells: [],
+    selectedIndex: -1,
+    selectedIndices: new Set(),
+    viewMode: 'xy', showIds: true, showGrid: true,
     sliceEnabled: false, sliceValueUm: 0, panX: 0, panY: 0, zoom: 48000,
     yaw: 0.62, pitch: 0.42, zoom3d: 42000, draggingMode: null,
     dragStartMouse: { x: 0, y: 0 }, dragStartCam: { x: 0, y: 0, yaw: 0, pitch: 0 },
     dragCellOffset: { u: 0, v: 0 }, dragDirty: false, collisionFlash: [],
-    flashTimer: null, undoStack: [], redoStack: []
+    flashTimer: null, undoStack: [], redoStack: [],
+    runPollTimer: null, lastRunOutDir: ''
   };
 
   const canvas = document.getElementById('main-canvas');
@@ -996,24 +1070,72 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     }, 3200);
   }
 
+  function setSingleSelection(idx) {
+    state.selectedIndices.clear();
+    if (idx >= 0 && idx < state.cells.length) {
+      state.selectedIndices.add(idx);
+      state.selectedIndex = idx;
+    } else {
+      state.selectedIndex = -1;
+    }
+  }
+  function toggleSelection(idx) {
+    if (idx < 0 || idx >= state.cells.length) return;
+    if (state.selectedIndices.has(idx)) {
+      state.selectedIndices.delete(idx);
+      state.selectedIndex = state.selectedIndices.size > 0 ? Array.from(state.selectedIndices).pop() : -1;
+    } else {
+      state.selectedIndices.add(idx);
+      state.selectedIndex = idx;
+    }
+  }
+  function selectAllCells() {
+    state.selectedIndices.clear();
+    for (let i = 0; i < state.cells.length; i++) state.selectedIndices.add(i);
+    state.selectedIndex = state.cells.length > 0 ? 0 : -1;
+    updateInspector(); updateRosterSelection(); render();
+    if (state.cells.length > 0) toast('Selected all ' + state.cells.length + ' cells');
+  }
+  function clearSelection() {
+    state.selectedIndices.clear();
+    state.selectedIndex = -1;
+    updateInspector(); updateRosterSelection(); render();
+  }
+
   function pushUndo() {
-    state.undoStack.push({ cells: state.cells.map(c => ({ ...c })), selectedIndex: state.selectedIndex });
+    state.undoStack.push({
+      cells: state.cells.map(c => ({ ...c })),
+      selectedIndex: state.selectedIndex,
+      selectedIndices: Array.from(state.selectedIndices)
+    });
     if (state.undoStack.length > 40) state.undoStack.shift();
     state.redoStack = [];
     updateUndoButtons();
   }
   function undo() {
     if (!state.undoStack.length) return;
-    state.redoStack.push({ cells: state.cells.map(c => ({ ...c })), selectedIndex: state.selectedIndex });
+    state.redoStack.push({
+      cells: state.cells.map(c => ({ ...c })),
+      selectedIndex: state.selectedIndex,
+      selectedIndices: Array.from(state.selectedIndices)
+    });
     const prev = state.undoStack.pop();
-    state.cells = prev.cells; state.selectedIndex = prev.selectedIndex;
+    state.cells = prev.cells;
+    state.selectedIndex = prev.selectedIndex;
+    state.selectedIndices = new Set(prev.selectedIndices || []);
     refreshAll(); toast('Undid last geometry action');
   }
   function redo() {
     if (!state.redoStack.length) return;
-    state.undoStack.push({ cells: state.cells.map(c => ({ ...c })), selectedIndex: state.selectedIndex });
+    state.undoStack.push({
+      cells: state.cells.map(c => ({ ...c })),
+      selectedIndex: state.selectedIndex,
+      selectedIndices: Array.from(state.selectedIndices)
+    });
     const next = state.redoStack.pop();
-    state.cells = next.cells; state.selectedIndex = next.selectedIndex;
+    state.cells = next.cells;
+    state.selectedIndex = next.selectedIndex;
+    state.selectedIndices = new Set(next.selectedIndices || []);
     refreshAll(); toast('Redid geometry action');
   }
   function updateUndoButtons() {
@@ -1033,6 +1155,17 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     }
     return hits;
   }
+  function findOverlapsInArray(arr) {
+    const bad = new Set();
+    for (let i = 0; i < arr.length; i++) {
+      for (let j = i + 1; j < arr.length; j++) {
+        if (dist3D(arr[i], arr[j]) < (arr[i].rcyto + arr[j].rcyto) * CLEARANCE) {
+          bad.add(i); bad.add(j);
+        }
+      }
+    }
+    return Array.from(bad);
+  }
   function countAllOverlaps() {
     let count = 0;
     for (let i = 0; i < state.cells.length; i++)
@@ -1043,7 +1176,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
   function triggerCollisionFlash(indices) {
     state.collisionFlash = indices.slice();
     if (state.flashTimer) clearTimeout(state.flashTimer);
-    state.flashTimer = setTimeout(() => { state.collisionFlash = []; render(); }, 380);
+    state.flashTimer = setTimeout(() => { state.collisionFlash = []; render(); }, 450);
   }
 
   function getDefaults() {
@@ -1056,7 +1189,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     return { x: parseFloat(el('cfg-srcx').value) || 0, y: parseFloat(el('cfg-srcy').value) || 0, z: parseFloat(el('cfg-srcz').value) || 0 };
   }
   function getSedDbValue() {
-    return el('cfg-sed-mode').value === 'file' ? (el('cfg-sed-file').value.trim() || 'data/water_ydy_0.5um.dat') : 'internal';
+    return el('cfg-sed-mode').value === 'file' ? (el('cfg-sed-file').value.trim() || 'data/water_ydy_0.6um.dat') : 'internal';
   }
   function setSedMode(val) {
     const clean = (val || 'internal').trim();
@@ -1171,7 +1304,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
       const alpha = (state.sliceEnabled && Math.abs(c[axes.w] - sliceCm) > c.rcyto * 1.15) ? 0.14 : 1.0;
       const pos = sim2DToScreen(c[axes.u], c[axes.v]);
       const rcPx = Math.max(2, c.rcyto * state.zoom), rnPx = Math.max(1.2, c.rnuc * state.zoom);
-      const isSel = idx === state.selectedIndex, isFlash = state.collisionFlash.includes(idx), col = probToColor(c.prob);
+      const isSel = state.selectedIndices.has(idx), isFlash = state.collisionFlash.includes(idx), col = probToColor(c.prob);
       ctx.save(); ctx.globalAlpha = alpha;
       if (col.glow && c.prob > 0) {
         ctx.beginPath(); ctx.arc(pos.sx, pos.sy, rcPx + 4, 0, Math.PI * 2); ctx.fillStyle = col.glow; ctx.fill();
@@ -1222,11 +1355,11 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     for (const item of drawables) {
       if (item.type === 'src') { drawPointSourceStar(item.pr.sx, item.pr.sy, 0); continue; }
       const { c, idx, pr } = item, rcPx = Math.max(2.5, c.rcyto * pr.scale), rnPx = Math.max(1.5, c.rnuc * pr.scale);
-      const isSel = idx === state.selectedIndex, col = probToColor(c.prob);
+      const isSel = state.selectedIndices.has(idx), isFlash = state.collisionFlash.includes(idx), col = probToColor(c.prob);
       const cg = ctx.createRadialGradient(pr.sx - rcPx * 0.3, pr.sy - rcPx * 0.3, rcPx * 0.1, pr.sx, pr.sy, rcPx);
       cg.addColorStop(0, 'rgba(255,255,255,0.55)'); cg.addColorStop(0.65, 'rgba(148,163,184,0.25)'); cg.addColorStop(1, 'rgba(71,85,105,0.38)');
       ctx.beginPath(); ctx.arc(pr.sx, pr.sy, rcPx, 0, Math.PI * 2); ctx.fillStyle = cg; ctx.fill();
-      ctx.lineWidth = isSel ? 2.4 : 1; ctx.strokeStyle = isSel ? '#2563eb' : 'rgba(71,85,105,0.55)'; ctx.stroke();
+      ctx.lineWidth = (isSel || isFlash) ? 2.4 : 1; ctx.strokeStyle = isFlash ? '#dc2626' : (isSel ? '#2563eb' : 'rgba(71,85,105,0.55)'); ctx.stroke();
       const ng = ctx.createRadialGradient(pr.sx - rnPx * 0.32, pr.sy - rnPx * 0.32, rnPx * 0.1, pr.sx, pr.sy, rnPx);
       ng.addColorStop(0, c.prob > 0 ? '#fda4af' : '#94a3b8'); ng.addColorStop(0.6, col.fill); ng.addColorStop(1, col.stroke);
       ctx.beginPath(); ctx.arc(pr.sx, pr.sy, rnPx, 0, Math.PI * 2); ctx.fillStyle = ng; ctx.fill();
@@ -1294,7 +1427,13 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     if (hitTestPointSource(mx, my)) { state.draggingMode = 'source'; canvasWrap.classList.add('dragging'); return; }
     const hitIdx = hitTestCell(mx, my);
     if (hitIdx !== -1) {
-      state.selectedIndex = hitIdx; updateInspector(); updateRosterSelection(); render();
+      if (e.ctrlKey || e.metaKey || e.shiftKey) {
+        toggleSelection(hitIdx);
+        updateInspector(); updateRosterSelection(); render();
+        return;
+      }
+      setSingleSelection(hitIdx);
+      updateInspector(); updateRosterSelection(); render();
       if (state.viewMode !== '3d') {
         const axes = getActiveAxes(), simMouse = screenToSim2D(mx, my);
         state.dragCellOffset = { u: state.cells[hitIdx][axes.u] - simMouse.u, v: state.cells[hitIdx][axes.v] - simMouse.v };
@@ -1303,7 +1442,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
       return;
     }
     if (state.viewMode === '3d') { state.draggingMode = 'orbit'; state.dragStartCam = { yaw: state.yaw, pitch: state.pitch }; }
-    else { state.draggingMode = 'pan'; state.dragStartCam = { x: state.panX, y: state.panY }; state.selectedIndex = -1; updateInspector(); updateRosterSelection(); render(); }
+    else { state.draggingMode = 'pan'; state.dragStartCam = { x: state.panX, y: state.panY }; clearSelection(); }
     canvasWrap.classList.add('dragging');
   });
 
@@ -1356,13 +1495,30 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
   }, { passive: false });
 
   function updateInspector() {
-    const idx = state.selectedIndex;
-    if (idx < 0 || idx >= state.cells.length) {
-      el('empty-inspector').style.display = 'flex'; el('cell-editor').style.display = 'none'; el('inspector-badge').style.display = 'none'; return;
+    const selCount = state.selectedIndices.size;
+    if (selCount === 0) {
+      el('empty-inspector').style.display = 'flex';
+      el('cell-editor').style.display = 'none';
+      el('bulk-editor').style.display = 'none';
+      el('inspector-badge').style.display = 'none';
+      return;
     }
+    if (selCount > 1) {
+      el('empty-inspector').style.display = 'none';
+      el('cell-editor').style.display = 'none';
+      el('bulk-editor').style.display = 'flex';
+      el('inspector-badge').style.display = 'inline-flex';
+      el('inspector-badge').textContent = selCount + ' Cells Selected';
+      return;
+    }
+    const idx = Array.from(state.selectedIndices)[0];
+    state.selectedIndex = idx;
     const c = state.cells[idx];
-    el('empty-inspector').style.display = 'none'; el('cell-editor').style.display = 'flex';
-    el('inspector-badge').style.display = 'inline-flex'; el('inspector-badge').textContent = 'Cell #' + (idx + 1);
+    el('empty-inspector').style.display = 'none';
+    el('bulk-editor').style.display = 'none';
+    el('cell-editor').style.display = 'flex';
+    el('inspector-badge').style.display = 'inline-flex';
+    el('inspector-badge').textContent = 'Cell #' + (idx + 1);
     el('edit-x').value = c.x.toExponential(4); el('edit-y').value = c.y.toExponential(4); el('edit-z').value = c.z.toExponential(4);
     el('edit-rnuc').value = c.rnuc.toExponential(3); el('edit-rcyto').value = c.rcyto.toExponential(3);
     el('edit-prob').value = Number(c.prob).toFixed(3); el('edit-prob-range').value = c.prob;
@@ -1386,15 +1542,19 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     const frag = document.createDocumentFragment();
     state.cells.forEach((c, idx) => {
       const tr = document.createElement('tr');
-      if (idx === state.selectedIndex) tr.className = 'selected';
+      if (state.selectedIndices.has(idx)) tr.className = 'selected';
       tr.innerHTML = '<td>' + (idx + 1) + '</td><td>' + (c.x * CM_TO_UM).toFixed(1) + ',' + (c.y * CM_TO_UM).toFixed(1) + ',' + (c.z * CM_TO_UM).toFixed(1) + '</td><td>' + (c.rcyto * CM_TO_UM).toFixed(1) + '</td><td>' + Number(c.prob).toFixed(2) + '</td>';
-      tr.addEventListener('click', () => { state.selectedIndex = idx; updateInspector(); updateRosterSelection(); render(); });
+      tr.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) toggleSelection(idx);
+        else setSingleSelection(idx);
+        updateInspector(); updateRosterSelection(); render();
+      });
       frag.appendChild(tr);
     });
     tbody.appendChild(frag);
   }
   function updateRosterSelection() {
-    el('cell-roster-body').querySelectorAll('tr').forEach((r, i) => r.classList.toggle('selected', i === state.selectedIndex));
+    el('cell-roster-body').querySelectorAll('tr').forEach((r, i) => r.classList.toggle('selected', state.selectedIndices.has(i)));
   }
 
   function updateStatus() {
@@ -1419,6 +1579,16 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     el('src-xyz-um').textContent = 'Position: (' + (sp.x * CM_TO_UM).toFixed(1) + ', ' + (sp.y * CM_TO_UM).toFixed(1) + ', ' + (sp.z * CM_TO_UM).toFixed(1) + ') µm';
   }
 
+  function computeDerivedMkm() {
+    const d = parseFloat(el('cfg-mkm-d').value) || 0.600;
+    const ax = parseFloat(el('cfg-mkm-alpha').value) || 0.192;
+    const bx = parseFloat(el('cfg-mkm-beta').value) || 0.050;
+    const ydx = Math.max(0, parseFloat(el('cfg-mkm-ydx').value) || 0);
+    const z1dx = (0.204 * ydx) / Math.max(1e-9, d * d);
+    const a0 = ax - bx * z1dx;
+    return { d, ax, bx, ydx, z1dx, a0 };
+  }
+
   function updateDerivedMetrics() {
     el('ds-um-tag').textContent = ((parseFloat(el('cfg-ds').value) || 0) * CM_TO_UM).toFixed(2) + ' µm';
     const def = getDefaults();
@@ -1427,9 +1597,13 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     const zeff = parseFloat(el('cfg-zeff').value) || 7.42, aeff = parseFloat(el('cfg-aeff').value) || 13.36;
     el('metric-za').textContent = (zeff / Math.max(aeff, 1e-6)).toFixed(4);
     el('metric-range').textContent = '~' + (estimateRangeCm() * CM_TO_UM).toFixed(1) + ' µm';
-    const ax = parseFloat(el('cfg-mkm-alpha').value) || 0.18, bx = parseFloat(el('cfg-mkm-beta').value) || 0.02, dref = parseFloat(el('cfg-mkm-dose').value) || 2.0;
-    el('metric-ab').textContent = (ax / Math.max(bx, 1e-9)).toFixed(2) + ' Gy';
-    el('metric-sx').textContent = (Math.exp(-ax * dref - bx * dref * dref) * 100).toFixed(1) + '%';
+    const mkm = computeDerivedMkm(), dref = parseFloat(el('cfg-mkm-dose').value) || 2.0;
+    const a0El = el('metric-a0');
+    a0El.textContent = mkm.a0.toFixed(4) + ' Gy⁻¹';
+    a0El.style.color = mkm.a0 < 0 ? 'var(--danger)' : 'var(--text)';
+    el('metric-z1dx').textContent = mkm.z1dx.toFixed(2) + ' Gy';
+    el('metric-ab').textContent = (mkm.ax / Math.max(mkm.bx, 1e-9)).toFixed(2) + ' Gy';
+    el('metric-sx').textContent = (Math.exp(-mkm.ax * dref - mkm.bx * dref * dref) * 100).toFixed(1) + '%';
     el('straggle-label').textContent = el('cfg-straggle').checked ? '1 (On)' : '0 (Off)';
     el('savesvg-label').textContent = el('cfg-savesvg').checked ? '1 (On)' : '0 (Off)';
     el('renderwin-label').textContent = el('cfg-renderwin').checked ? '1 (On)' : '0 (Off)';
@@ -1501,7 +1675,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     }
     pushUndo();
     state.cells = pts.map((p, idx) => ({ x: p.x, y: p.y, z: p.z, rnuc: def.rnuc, rcyto: def.rcyto, prob: idx === 0 ? 1.0 : 0.0 }));
-    state.selectedIndex = state.cells.length > 0 ? 0 : -1;
+    setSingleSelection(state.cells.length > 0 ? 0 : -1);
     if (layout === 'hcp3d' || layout === 'cubic3d') setViewMode('3d');
     refreshAll(); fitView();
     toast('Generated ' + state.cells.length + '-cell ' + layout.toUpperCase() + ' colony (0 overlaps)', 'success');
@@ -1515,21 +1689,22 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     el('cfg-dedx').value = p.dedx; el('cfg-dedx-water').value = 'data/water_liquid.dedx';
     setSedMode('internal');
     el('cfg-rho').value = p.rho; el('cfg-zeff').value = p.zeff; el('cfg-aeff').value = p.aeff;
-    el('cfg-mkm-d').value = '0.5'; el('cfg-mkm-dose').value = '2.0';
-    el('cfg-mkm-alpha').value = p.ax; el('cfg-mkm-beta').value = p.bx;
+    el('cfg-mkm-d').value = p.d || '0.600'; el('cfg-mkm-dose').value = '2.0';
+    el('cfg-mkm-alpha').value = p.ax || '0.192'; el('cfg-mkm-beta').value = p.bx || '0.050';
+    el('cfg-mkm-y0').value = p.y0 || '108.0'; el('cfg-mkm-ydx').value = p.ydx || '4.04';
     el('cfg-savesvg').checked = true; el('cfg-renderwin').checked = false;
     el('global-rnuc').value = p.rnuc; el('global-rcyto').value = p.rcyto;
   }
 
   function buildStarterCase() {
-    applyCommonParams({ nps:'100000', tracks:'500', out:'output', mode:'2', e0:'5.3', sx:'0.0', sy:'0.0', sz:'0.0', dedx:'data/water_liquid.dedx', rho:'1.00', zeff:'7.42', aeff:'13.36', ax:'0.18', bx:'0.02', rnuc:'5.0e-4', rcyto:'1.0e-3' });
+    applyCommonParams({ nps:'100000', tracks:'500', out:'output', mode:'2', e0:'5.3', sx:'0.0', sy:'0.0', sz:'0.0', dedx:'data/water_liquid.dedx', rho:'1.00', zeff:'7.42', aeff:'13.36', rnuc:'5.0e-4', rcyto:'1.0e-3' });
     el('gen-count').value = '19'; el('gen-gap').value = '0.2';
     setViewMode('xy'); generateLayout('hex2d');
   }
 
   function buildCase1TAT() {
     pushUndo();
-    applyCommonParams({ nps:'2000000', tracks:'450', out:'output_case1_tat_V2', mode:'2', e0:'5.83', sx:'0.0', sy:'0.0', sz:'0.0', dedx:'data/muscle_skeletal.dedx', rho:'1.04', zeff:'7.42', aeff:'13.50', ax:'0.15', bx:'0.03', rnuc:'5.50e-4', rcyto:'9.00e-4' });
+    applyCommonParams({ nps:'2000000', tracks:'450', out:'output_case1_tat_V2', mode:'2', e0:'5.83', sx:'0.0', sy:'0.0', sz:'0.0', dedx:'data/muscle_skeletal.dedx', rho:'1.04', zeff:'7.42', aeff:'13.50', rnuc:'5.50e-4', rcyto:'9.00e-4' });
     const rows = [
       [0,0,0,0.40],[1.85e-3,0,0,0.05],[0.925e-3,1.60215e-3,0,0.05],[-0.925e-3,1.60215e-3,0,0.05],
       [-1.85e-3,0,0,0.05],[-0.925e-3,-1.60215e-3,0,0.05],[0.925e-3,-1.60215e-3,0,0.05],
@@ -1544,25 +1719,25 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
       [0,0,3.04e-3,0],[0,0,-3.04e-3,0]
     ];
     state.cells = rows.map(r => ({ x: r[0], y: r[1], z: r[2], rnuc: 5.5e-4, rcyto: 9.0e-4, prob: r[3] }));
-    state.selectedIndex = 0; setViewMode('3d'); refreshAll(); fitView();
-    toast('Loaded Case 1: 33-Cell 3D HCP Tumor Spheroid (Ac-225)', 'success');
+    setSingleSelection(0); setViewMode('3d'); refreshAll(); fitView();
+    toast('Loaded Case 1: 33-Cell 3D HCP Tumor Spheroid (Ac-225, HSG)', 'success');
   }
 
   function buildCase2Radon() {
     pushUndo();
-    applyCommonParams({ nps:'40000000', tracks:'500', out:'output_case2_radon_V2', mode:'1', e0:'7.69', sx:'0.0', sy:'3.80e-3', sz:'0.0', dedx:'data/water_liquid.dedx', rho:'1.00', zeff:'7.42', aeff:'13.36', ax:'0.25', bx:'0.025', rnuc:'4.50e-4', rcyto:'7.50e-4' });
+    applyCommonParams({ nps:'40000000', tracks:'500', out:'output_case2_radon_V2', mode:'1', e0:'7.69', sx:'0.0', sy:'3.80e-3', sz:'0.0', dedx:'data/water_liquid.dedx', rho:'1.00', zeff:'7.42', aeff:'13.36', rnuc:'4.50e-4', rcyto:'7.50e-4' });
     const list = [], z5 = [0, 1.6e-3, -1.6e-3, 3.2e-3, -3.2e-3], z3 = [0, 1.6e-3, -1.6e-3];
     for (const z of z5) for (const x of [-3.2e-3,-1.6e-3,0,1.6e-3,3.2e-3]) list.push({ x, y:1.9e-3, z, rnuc:4.5e-4, rcyto:7.5e-4, prob:0 });
     for (const z of z5) for (const x of [-2.4e-3,-0.8e-3,0.8e-3,2.4e-3]) list.push({ x, y:0.4e-3, z, rnuc:4.2e-4, rcyto:6.8e-4, prob:0 });
     for (const z of z5) for (const x of [-3.6e-3,-2.4e-3,-1.2e-3,0,1.2e-3,2.4e-3,3.6e-3]) list.push({ x, y:-1.0e-3, z, rnuc:3.9e-4, rcyto:5.4e-4, prob:0 });
     for (const z of z3) for (const x of [-1.5e-3,0,1.5e-3]) list.push({ x, y:-2.4e-3, z, rnuc:3.8e-4, rcyto:5.8e-4, prob:0 });
-    state.cells = list; state.selectedIndex = 2; setViewMode('xy'); refreshAll(); fitView();
-    toast('Loaded Case 2: 89-Cell 3D Bronchial Wall (Po-214 Point Source)', 'success');
+    state.cells = list; setSingleSelection(2); setViewMode('xy'); refreshAll(); fitView();
+    toast('Loaded Case 2: 89-Cell 3D Bronchial Wall (Po-214, HSG)', 'success');
   }
 
   function buildCase3Po210() {
     pushUndo();
-    applyCommonParams({ nps:'2000000', tracks:'450', out:'output_case3_po210_V2', mode:'2', e0:'5.30', sx:'0.0', sy:'0.0', sz:'0.0', dedx:'data/adipose_tissue.dedx', rho:'0.92', zeff:'6.36', aeff:'11.39', ax:'0.20', bx:'0.02', rnuc:'4.20e-4', rcyto:'6.00e-4' });
+    applyCommonParams({ nps:'2000000', tracks:'450', out:'output_case3_po210_V2', mode:'2', e0:'5.30', sx:'0.0', sy:'0.0', sz:'0.0', dedx:'data/adipose_tissue.dedx', rho:'0.92', zeff:'6.36', aeff:'11.39', rnuc:'4.20e-4', rcyto:'6.00e-4' });
     const list = [{ x:0, y:0, z:0, rnuc:5.5e-4, rcyto:1.15e-3, prob:1.0 }];
     const s1 = [
       [1.95e-3,0,0],[1.37886e-3,1.37886e-3,0],[0,1.95e-3,0],[-1.37886e-3,1.37886e-3,0],
@@ -1582,8 +1757,8 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
       [2.55687e-3,-3.51922e-3,0],[4.13710e-3,-1.34422e-3,0]
     ];
     for (const p of s2) list.push({ x:p[0], y:p[1], z:p[2], rnuc:4.0e-4, rcyto:6.0e-4, prob:0 });
-    state.cells = list; state.selectedIndex = 0; setViewMode('3d'); refreshAll(); fitView();
-    toast('Loaded Case 3: 43-Cell 3D Adipocyte-Stem Niche (Po-210)', 'success');
+    state.cells = list; setSingleSelection(0); setViewMode('3d'); refreshAll(); fitView();
+    toast('Loaded Case 3: 43-Cell 3D Adipocyte-Stem Niche (Po-210, HSG)', 'success');
   }
 
   function setViewMode(mode) {
@@ -1591,7 +1766,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     document.querySelectorAll('.view-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === mode));
     const is3d = mode === '3d';
     el('slice-group').style.display = is3d ? 'none' : 'flex';
-    el('status-hint').textContent = is3d ? 'Drag to orbit 3D · Scroll to zoom · Click cell to inspect' : 'Drag cell to move · Scroll to zoom · Drag empty space to pan';
+    el('status-hint').textContent = is3d ? 'Drag to orbit 3D · Ctrl+Click multi-select · Scroll to zoom' : 'Drag cell to move · Ctrl+Click multi-select · Scroll to zoom';
     if (!is3d) el('slice-axis-label').textContent = getActiveAxes().w.toUpperCase() + '-Slice';
     render();
   }
@@ -1600,6 +1775,7 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     const val = (id) => el(id).value.trim();
     const pad = (str, len) => { const s = String(str); return s.length >= len ? s + '  ' : s.padEnd(len); };
     const fmtSci = (num, dec) => (num >= 0 ? ' ' : '') + Number(num).toExponential(dec);
+    const mkm = computeDerivedMkm();
     const lines = [
       '#--- CyricAlphaCell Parameters (v1.0.1) ---',
       pad(val('cfg-nps'), 16) + '# nps_total',
@@ -1622,9 +1798,11 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
       '',
       '#--- Radiobiology Parameters (MKM Model) ---',
       pad(val('cfg-mkm-d'), 16) + '# Bio domain diameter d (um)',
-      pad(val('cfg-mkm-dose'), 16) + '# Reference Target Dose (Gy)',
-      pad(val('cfg-mkm-alpha'), 16) + '# Reference X-ray alpha (Gy^-1)',
-      pad(val('cfg-mkm-beta'), 16) + '# Reference X-ray beta (Gy^-2)',
+      pad(val('cfg-mkm-dose'), 16) + '# Target Mean Nuclear Dose (Gy) -> Colony-mean scaling & iso-dose RBE',
+      pad(val('cfg-mkm-alpha'), 16) + '# Reference X-ray alpha_X (Gy^-1)',
+      pad(val('cfg-mkm-beta'), 16) + '# Reference X-ray beta_X (Gy^-2)',
+      pad(val('cfg-mkm-y0'), 16) + '# MKM saturation parameter y0 (keV/um)',
+      pad(val('cfg-mkm-ydx'), 16) + '# Reference photon y_D,X (keV/um) -> alpha_0 = ' + mkm.a0.toFixed(4) + ' Gy^-1',
       '',
       '#--- Plotting Option ---',
       pad(el('cfg-savesvg').checked ? '1' : '0', 16) + '# save SVG (1=On, 0=Off)',
@@ -1650,7 +1828,12 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     if (el('cfg-sed-mode').value === 'file' && !el('cfg-sed-file').value.trim()) { toast('Export blocked: specify an external SED table path or switch to internal mode.', 'error'); return false; }
     const domD = parseFloat(el('cfg-mkm-d').value);
     if (!Number.isFinite(domD) || domD <= 0) { toast('Export blocked: Bio domain diameter d must be > 0.', 'error'); return false; }
+    const y0 = parseFloat(el('cfg-mkm-y0').value);
+    if (!Number.isFinite(y0) || y0 <= 0) { toast('Export blocked: MKM saturation y_0 must be > 0.', 'error'); return false; }
+    const ydx = parseFloat(el('cfg-mkm-ydx').value);
+    if (!Number.isFinite(ydx) || ydx < 0) { toast('Export blocked: Reference photon y_D,X must be >= 0.', 'error'); return false; }
     if (domD < 0.01) toast('Warning: d < 0.01 µm (10 nm) is below the validated continuum range of cac_sed.', 'warn');
+    if (computeDerivedMkm().a0 < 0) toast('Warning: derived alpha_0 < 0; check alpha_X, beta_X, y_D,X, and d.', 'warn');
     return true;
   }
 
@@ -1671,13 +1854,17 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     const srcCoords = cleanLines[8].split(/\s+/);
     if (srcCoords.length < 3) { toast('Invalid .i file: src_x src_y src_z must have 3 values.', 'error'); return; }
 
-    const isLegacy = cleanLines[10] !== '' && Number.isFinite(Number(cleanLines[10]));
-    const off = isLegacy ? 0 : 2;
-    if (cleanLines.length < 20 + off) { toast('Invalid v1.0.1 .i file: fewer than 22 configuration lines.', 'error'); return; }
+    const isLegacy100 = cleanLines[10] !== '' && Number.isFinite(Number(cleanLines[10]));
+    const sedOff = isLegacy100 ? 0 : 2;
+    if (cleanLines.length < 20 + sedOff) { toast('Invalid .i file: incomplete configuration block.', 'error'); return; }
 
-    const expectedCells = parseInt(cleanLines[19 + off], 10);
+    const isCurrent24 = !isLegacy100 && cleanLines.length >= 25 && cleanLines[24].split(/\s+/).length >= 7;
+    const bioOff = isCurrent24 ? 2 : 0;
+    const totalOff = sedOff + bioOff;
+
+    const expectedCells = parseInt(cleanLines[19 + totalOff], 10);
     const parsedCells = []; let rejected = 0;
-    for (let i = 20 + off; i < cleanLines.length; i++) {
+    for (let i = 20 + totalOff; i < cleanLines.length; i++) {
       const toks = cleanLines[i].split(/\s+/); if (toks.length < 7) continue;
       const cand = { x: parseFloat(toks[1]), y: parseFloat(toks[2]), z: parseFloat(toks[3]), rnuc: parseFloat(toks[4]), rcyto: parseFloat(toks[5]), prob: parseFloat(toks[6]) };
       if (!Number.isFinite(cand.x) || !Number.isFinite(cand.y) || !Number.isFinite(cand.z) || !Number.isFinite(cand.rnuc) || !Number.isFinite(cand.rcyto) || cand.rnuc >= cand.rcyto || cand.rcyto <= 0) { rejected++; continue; }
@@ -1693,21 +1880,236 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     el('cfg-srce0').value = cleanLines[7];
     el('cfg-srcx').value = srcCoords[0]; el('cfg-srcy').value = srcCoords[1]; el('cfg-srcz').value = srcCoords[2];
     el('cfg-dedx').value = cleanLines[9];
-    el('cfg-dedx-water').value = isLegacy ? 'data/water_liquid.dedx' : cleanLines[10];
-    setSedMode(isLegacy ? 'internal' : cleanLines[11]);
-    el('cfg-rho').value = cleanLines[10 + off]; el('cfg-zeff').value = cleanLines[11 + off]; el('cfg-aeff').value = cleanLines[12 + off];
-    el('cfg-mkm-d').value = cleanLines[13 + off]; el('cfg-mkm-dose').value = cleanLines[14 + off];
-    el('cfg-mkm-alpha').value = cleanLines[15 + off]; el('cfg-mkm-beta').value = cleanLines[16 + off];
-    el('cfg-savesvg').checked = parseInt(cleanLines[17 + off], 10) === 1;
-    el('cfg-renderwin').checked = parseInt(cleanLines[18 + off], 10) === 1;
+    el('cfg-dedx-water').value = isLegacy100 ? 'data/water_liquid.dedx' : cleanLines[10];
+    setSedMode(isLegacy100 ? 'internal' : cleanLines[11]);
+    el('cfg-rho').value = cleanLines[10 + sedOff]; el('cfg-zeff').value = cleanLines[11 + sedOff]; el('cfg-aeff').value = cleanLines[12 + sedOff];
+    el('cfg-mkm-d').value = cleanLines[13 + sedOff]; el('cfg-mkm-dose').value = cleanLines[14 + sedOff];
+    el('cfg-mkm-alpha').value = cleanLines[15 + sedOff]; el('cfg-mkm-beta').value = cleanLines[16 + sedOff];
+    el('cfg-mkm-y0').value = isCurrent24 ? cleanLines[19] : '108.0';
+    el('cfg-mkm-ydx').value = isCurrent24 ? cleanLines[20] : '4.04';
+    el('cfg-savesvg').checked = parseInt(cleanLines[17 + totalOff], 10) === 1;
+    el('cfg-renderwin').checked = parseInt(cleanLines[18 + totalOff], 10) === 1;
 
-    state.cells = parsedCells; state.selectedIndex = parsedCells.length > 0 ? 0 : -1;
+    state.cells = parsedCells; setSingleSelection(parsedCells.length > 0 ? 0 : -1);
     setViewMode(parsedCells.some(c => Math.abs(c.z) > 1e-7) ? '3d' : 'xy');
     refreshAll(); fitView();
-    const fmtTag = isLegacy ? ' (upgraded from v1.0.0)' : '';
+    const fmtTag = isCurrent24 ? '' : ' (upgraded to 24-line MKM format)';
     toast(rejected > 0 ? ('Imported ' + parsedCells.length + ' cells' + fmtTag + '. Rejected ' + rejected + ' invalid/overlapping.') : ('Imported ' + parsedCells.length + ' of ' + expectedCells + ' cells cleanly' + fmtTag + '.'), rejected > 0 ? 'warn' : 'success');
   }
 
+  // --- Local Launcher Integration (Run CAC) ---
+  async function checkLauncherHealth() {
+    const pill = el('run-status-pill'), help = el('launcher-help-box'), startBtn = el('start-run-btn');
+    try {
+      const res = await fetch(API_BASE + '/api/health', { method: 'GET' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      help.style.display = 'none';
+      if (!data.bin) {
+        pill.className = 'pill pill-warn';
+        pill.textContent = 'Launcher connected, but cac.bin not found';
+        startBtn.disabled = true;
+      } else if (data.running) {
+        pill.className = 'pill pill-info';
+        pill.textContent = 'Simulation running...';
+        startBtn.disabled = true;
+        startRunPolling();
+      } else {
+        pill.className = 'pill pill-ok';
+        pill.textContent = 'Launcher ready (' + data.bin + ')';
+        startBtn.disabled = false;
+      }
+      return true;
+    } catch (err) {
+      pill.className = 'pill pill-err';
+      pill.textContent = 'Local launcher offline';
+      help.style.display = 'block';
+      startBtn.disabled = true;
+      return false;
+    }
+  }
+
+  function startRunPolling() {
+    if (state.runPollTimer) clearInterval(state.runPollTimer);
+    state.runPollTimer = setInterval(async () => {
+      try {
+        const res = await fetch(API_BASE + '/api/status');
+        const st = await res.json();
+        const ta = el('run-log-textarea');
+        ta.value = (st.log || []).join('\n');
+        ta.scrollTop = ta.scrollHeight;
+        if (st.out_dir) {
+          state.lastRunOutDir = st.out_dir;
+          el('run-out-path').textContent = 'Results: ' + st.out_dir;
+        }
+        if (!st.running) {
+          clearInterval(state.runPollTimer);
+          state.runPollTimer = null;
+          el('start-run-btn').disabled = false;
+          const pill = el('run-status-pill');
+          if (st.returncode === 0) {
+            pill.className = 'pill pill-ok';
+            pill.textContent = 'Completed successfully';
+            el('open-results-btn').disabled = false;
+            toast('CyricAlphaCell run completed', 'success');
+          } else {
+            pill.className = 'pill pill-err';
+            pill.textContent = 'Exited with code ' + st.returncode;
+            toast('CyricAlphaCell run failed (code ' + st.returncode + ')', 'error');
+          }
+        }
+      } catch (e) {
+        clearInterval(state.runPollTimer);
+        state.runPollTimer = null;
+      }
+    }, 500);
+  }
+
+  el('run-cac-btn').addEventListener('click', async () => {
+    if (!validateBeforeExport()) return;
+    el('run-modal').classList.add('open');
+    await checkLauncherHealth();
+  });
+
+  el('start-run-btn').addEventListener('click', async () => {
+    if (!validateBeforeExport()) return;
+    el('start-run-btn').disabled = true;
+    el('open-results-btn').disabled = true;
+    el('run-status-pill').className = 'pill pill-info';
+    el('run-status-pill').textContent = 'Starting simulation...';
+    el('run-log-textarea').value = '';
+    try {
+      const res = await fetch(API_BASE + '/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          input_text: generateInputText(),
+          filename: (el('export-filename').value.trim() || 'studio_run.i')
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        el('run-status-pill').className = 'pill pill-err';
+        el('run-status-pill').textContent = data.error || 'Failed to start';
+        el('start-run-btn').disabled = false;
+        return;
+      }
+      el('run-status-pill').textContent = 'Simulation running...';
+      startRunPolling();
+    } catch (err) {
+      el('run-status-pill').className = 'pill pill-err';
+      el('run-status-pill').textContent = 'Connection error';
+      el('start-run-btn').disabled = false;
+    }
+  });
+
+  el('open-results-btn').addEventListener('click', async () => {
+    try {
+      const res = await fetch(API_BASE + '/api/open-results', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ out_dir: state.lastRunOutDir })
+      });
+      const data = await res.json();
+      if (data.ok) toast('Opened results folder', 'success');
+      else toast(data.message || 'Could not open folder', 'error');
+    } catch (err) {
+      toast('Could not contact local launcher', 'error');
+    }
+  });
+
+  // --- Bulk Edit Handlers ---
+  el('select-all-btn').addEventListener('click', selectAllCells);
+  el('clear-sel-btn').addEventListener('click', clearSelection);
+  el('bulk-clear-sel-btn').addEventListener('click', clearSelection);
+
+  el('bulk-rnuc').addEventListener('input', () => {
+    const v = el('bulk-rnuc').value.trim();
+    const n = parseFloat(v);
+    el('bulk-rnuc-um').textContent = v === '' ? 'Unchanged' : (Number.isFinite(n) ? (n * CM_TO_UM).toFixed(2) + ' µm' : 'Invalid');
+  });
+  el('bulk-rcyto').addEventListener('input', () => {
+    const v = el('bulk-rcyto').value.trim();
+    const n = parseFloat(v);
+    el('bulk-rcyto-um').textContent = v === '' ? 'Unchanged' : (Number.isFinite(n) ? (n * CM_TO_UM).toFixed(2) + ' µm' : 'Invalid');
+  });
+
+  el('apply-bulk-btn').addEventListener('click', () => {
+    const sel = Array.from(state.selectedIndices);
+    if (sel.length < 2) return;
+    const rnStr = el('bulk-rnuc').value.trim();
+    const rcStr = el('bulk-rcyto').value.trim();
+    const prStr = el('bulk-prob').value.trim();
+    if (rnStr === '' && rcStr === '' && prStr === '') {
+      toast('Enter at least one field to apply.', 'warn');
+      return;
+    }
+    const newRn = rnStr === '' ? null : parseFloat(rnStr);
+    const newRc = rcStr === '' ? null : parseFloat(rcStr);
+    const newPr = prStr === '' ? null : parseFloat(prStr);
+    if ((newRn !== null && (!Number.isFinite(newRn) || newRn <= 0)) ||
+        (newRc !== null && (!Number.isFinite(newRc) || newRc <= 0)) ||
+        (newPr !== null && (!Number.isFinite(newPr) || newPr < 0 || newPr > 1))) {
+      toast('Invalid numeric value in bulk edit fields.', 'error');
+      return;
+    }
+
+    const trial = state.cells.map(c => ({ ...c }));
+    for (const idx of sel) {
+      if (newRn !== null) trial[idx].rnuc = newRn;
+      if (newRc !== null) trial[idx].rcyto = newRc;
+      if (newPr !== null) trial[idx].prob = newPr;
+      if (trial[idx].rnuc >= trial[idx].rcyto) {
+        toast('Rejected: Cell #' + (idx + 1) + ' would have R_nuc >= R_cyto.', 'error');
+        return;
+      }
+    }
+
+    const colliding = findOverlapsInArray(trial);
+    if (colliding.length > 0) {
+      triggerCollisionFlash(colliding);
+      render();
+      toast('Rejected: bulk radii cause 3D overlap on ' + colliding.length + ' cell(s).', 'error');
+      return;
+    }
+
+    pushUndo();
+    state.cells = trial;
+    el('bulk-rnuc').value = ''; el('bulk-rcyto').value = ''; el('bulk-prob').value = '';
+    el('bulk-rnuc-um').textContent = 'Unchanged'; el('bulk-rcyto-um').textContent = 'Unchanged';
+    refreshAll();
+    toast('Applied bulk edit to ' + sel.length + ' cells (single undo step)', 'success');
+  });
+
+  el('bulk-equal-btn').addEventListener('click', () => {
+    const sel = Array.from(state.selectedIndices);
+    if (!sel.length) return;
+    pushUndo();
+    const w = 1.0 / sel.length;
+    state.cells.forEach((c, idx) => { c.prob = state.selectedIndices.has(idx) ? w : 0.0; });
+    refreshAll();
+    toast('Assigned equal weights (1/' + sel.length + ') to selected cells', 'success');
+  });
+
+  el('bulk-norm-btn').addEventListener('click', () => {
+    const sum = state.cells.reduce((a, c) => a + c.prob, 0);
+    if (sum <= 0) { toast('All weights are zero; assign positive weights first.', 'warn'); return; }
+    pushUndo();
+    state.cells.forEach(c => { c.prob /= sum; });
+    refreshAll();
+    toast('Normalized all cell weights to 1.000', 'success');
+  });
+
+  el('bulk-zero-btn').addEventListener('click', () => {
+    const sel = Array.from(state.selectedIndices);
+    if (!sel.length) return;
+    pushUndo();
+    for (const idx of sel) state.cells[idx].prob = 0.0;
+    refreshAll();
+    toast('Set weights to 0.0 for ' + sel.length + ' selected cells');
+  });
+
+  // --- Standard UI Events ---
   document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -1748,20 +2150,21 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
   }));
 
   const bioPresets = {
-    default: { d: '0.5', dose: '2.0', alpha: '0.18', beta: '0.02' },
-    tumor: { d: '0.5', dose: '2.0', alpha: '0.15', beta: '0.03' },
-    bronchial: { d: '0.5', dose: '2.0', alpha: '0.25', beta: '0.025' },
-    stem: { d: '0.5', dose: '2.0', alpha: '0.20', beta: '0.02' }
+    hsg2009: { d: '0.600', dose: '2.0', alpha: '0.192', beta: '0.050', y0: '108.0', ydx: '4.04' },
+    hsg2006: { d: '0.840', dose: '2.0', alpha: '0.190', beta: '0.050', y0: '150.0', ydx: '4.30' },
+    co60:    { d: '0.600', dose: '2.0', alpha: '0.192', beta: '0.050', y0: '108.0', ydx: '2.34' }
   };
   document.querySelectorAll('.chip[data-bio]').forEach(chip => chip.addEventListener('click', () => {
     const b = bioPresets[chip.dataset.bio];
-    el('cfg-mkm-d').value = b.d; el('cfg-mkm-dose').value = b.dose; el('cfg-mkm-alpha').value = b.alpha; el('cfg-mkm-beta').value = b.beta;
+    el('cfg-mkm-d').value = b.d; el('cfg-mkm-dose').value = b.dose;
+    el('cfg-mkm-alpha').value = b.alpha; el('cfg-mkm-beta').value = b.beta;
+    el('cfg-mkm-y0').value = b.y0; el('cfg-mkm-ydx').value = b.ydx;
     updateDerivedMetrics(); toast('Applied ' + chip.textContent + ' MKM preset');
   }));
 
   ['cfg-ds','cfg-srce0','cfg-srcmode','cfg-srcx','cfg-srcy','cfg-srcz','cfg-dedx','cfg-dedx-water',
    'cfg-sed-mode','cfg-sed-file','cfg-rho','cfg-zeff','cfg-aeff','cfg-mkm-d','cfg-mkm-dose',
-   'cfg-mkm-alpha','cfg-mkm-beta','cfg-straggle','cfg-savesvg','cfg-renderwin','global-rnuc','global-rcyto'
+   'cfg-mkm-alpha','cfg-mkm-beta','cfg-mkm-y0','cfg-mkm-ydx','cfg-straggle','cfg-savesvg','cfg-renderwin','global-rnuc','global-rcyto'
   ].forEach(id => {
     el(id).addEventListener('input', () => { updateDerivedMetrics(); render(); });
     el(id).addEventListener('change', () => { updateDerivedMetrics(); render(); });
@@ -1772,11 +2175,11 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     const pos = findFreePosition3D(def.rcyto, baseZ);
     pushUndo();
     state.cells.push({ x: pos.x, y: pos.y, z: pos.z, rnuc: def.rnuc, rcyto: def.rcyto, prob: state.cells.length === 0 ? 1.0 : 0.0 });
-    state.selectedIndex = state.cells.length - 1; refreshAll();
+    setSingleSelection(state.cells.length - 1); refreshAll();
   });
   el('clear-all-btn').addEventListener('click', () => {
     if (!state.cells.length) return;
-    pushUndo(); state.cells = []; state.selectedIndex = -1; refreshAll(); toast('Cleared all cells');
+    pushUndo(); state.cells = []; clearSelection(); refreshAll(); toast('Cleared all cells');
   });
   document.querySelectorAll('.gen-btn').forEach(btn => btn.addEventListener('click', () => generateLayout(btn.dataset.layout)));
 
@@ -1822,13 +2225,13 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
         if (!findColliders(cand, -1).length) { placed = cand; break; }
       }
     if (!placed) { toast('Could not find free nearby space.', 'error'); return; }
-    pushUndo(); state.cells.push(placed); state.selectedIndex = state.cells.length - 1; refreshAll();
+    pushUndo(); state.cells.push(placed); setSingleSelection(state.cells.length - 1); refreshAll();
     toast('Cloned Cell #' + (idx + 1) + ' as Cell #' + state.cells.length);
   });
 
   el('delete-cell-btn').addEventListener('click', () => {
     const idx = state.selectedIndex; if (idx < 0 || idx >= state.cells.length) return;
-    pushUndo(); state.cells.splice(idx, 1); state.selectedIndex = -1; refreshAll(); toast('Deleted Cell #' + (idx + 1));
+    pushUndo(); state.cells.splice(idx, 1); clearSelection(); refreshAll(); toast('Deleted Cell #' + (idx + 1));
   });
 
   el('import-btn').addEventListener('click', () => el('import-file-input').click());
@@ -1881,7 +2284,15 @@ S(D)  = exp(-alpha * D - beta_X * D^2)</div>
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
     if (inField) return;
-    if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedIndex !== -1) { e.preventDefault(); el('delete-cell-btn').click(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAllCells(); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && state.selectedIndices.size > 0) {
+      e.preventDefault();
+      pushUndo();
+      const nDel = state.selectedIndices.size;
+      state.cells = state.cells.filter((_, i) => !state.selectedIndices.has(i));
+      clearSelection(); refreshAll();
+      toast('Deleted ' + nDel + ' cell(s)');
+    }
     else if (e.key.toLowerCase() === 'f') fitView();
     else if (e.key === '1') { setViewMode('xy'); fitView(); }
     else if (e.key === '2') { setViewMode('xz'); fitView(); }
